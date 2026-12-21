@@ -2,6 +2,7 @@ import { useState, useCallback } from "react";
 import API from "../services/api";
 
 const STORAGE_KEY = "gettempmail_active_session";
+const MAX_SESSION_AGE_MS = 50 * 60 * 1000;
 
 function readSavedSession() {
   if (typeof window === "undefined") return { address: "", accessToken: "" };
@@ -9,7 +10,9 @@ function readSavedSession() {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return { address: "", accessToken: "" };
     const parsed = JSON.parse(raw);
-    if (parsed?.address && parsed?.accessToken) {
+    const createdAt = Number(parsed?.createdAt || 0);
+    const isFresh = createdAt > 0 && Date.now() - createdAt < MAX_SESSION_AGE_MS;
+    if (parsed?.address && parsed?.accessToken && isFresh) {
       return { address: parsed.address, accessToken: parsed.accessToken };
     }
     return { address: "", accessToken: "" };
@@ -30,8 +33,8 @@ export default function useEmail() {
       const res = await API.get("/email/generate");
       const address = res.data?.address || "";
       const accessToken = res.data?.accessToken || "";
-      const next = { address, accessToken };
-      setSession(next);
+      const next = { address, accessToken, createdAt: Date.now() };
+      setSession({ address, accessToken });
       if (typeof window !== "undefined" && address && accessToken) {
         try {
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
