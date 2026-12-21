@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" fill="none">
+  <rect width="1200" height="630" fill="#0B132B"/>
+  <circle cx="1020" cy="140" r="180" fill="#2563EB" fill-opacity="0.22"/>
+  <circle cx="160" cy="540" r="140" fill="#60A5FA" fill-opacity="0.12"/>
+  <rect x="96" y="100" width="1008" height="430" rx="28" fill="#0F172A" stroke="#1E3A8A" stroke-width="2"/>
+  <rect x="148" y="158" width="68" height="52" rx="12" fill="#FFFFFF"/>
+  <path d="M154 166L182 188L210 166" stroke="#2563EB" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="236" y="196" fill="#FFFFFF" font-family="Outfit, Inter, Arial, sans-serif" font-size="40" font-weight="800">GetTempMail</text>
+  <text x="148" y="305" fill="#FFFFFF" font-family="Outfit, Inter, Arial, sans-serif" font-size="56" font-weight="800">Instant Temporary Email Generator</text>
+  <text x="148" y="368" fill="#CBD5E1" font-family="Inter, Arial, sans-serif" font-size="26">Reduce inbox spam, test signup flows, and learn practical email privacy habits.</text>
+  <rect x="148" y="426" width="275" height="48" rx="12" fill="#2563EB"/>
+  <text x="285" y="457" text-anchor="middle" fill="#FFFFFF" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700">https://gettempmail.in</text>
+</svg>

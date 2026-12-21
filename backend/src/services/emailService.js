@@ -1,7 +1,8 @@
 import Email from "../models/Email.js";
+import Message from "../models/Message.js";
 import { generateEmail } from "../utils/generateEmail.js";
 
-// 🎯 Generate & store email
+// Generate & store email
 export const createTempEmail = async () => {
   const address = generateEmail();
 
@@ -10,9 +11,17 @@ export const createTempEmail = async () => {
   return email;
 };
 
-// 🧹 Delete old emails (optional cleanup)
-export const deleteOldEmails = async (minutes = 10) => {
-  const time = new Date(Date.now() - minutes * 60 * 1000);
+// Delete expired emails and messages older than configured retention hours
+export const deleteOldEmails = async (hours = 24) => {
+  const cutoff = new Date(Date.now() - hours * 60 * 60 * 1000);
 
-  await Email.deleteMany({ createdAt: { $lt: time } });
+  const [emailResult, messageResult] = await Promise.all([
+    Email.deleteMany({ createdAt: { $lt: cutoff } }),
+    Message.deleteMany({ createdAt: { $lt: cutoff } })
+  ]);
+
+  return {
+    deletedEmails: emailResult.deletedCount || 0,
+    deletedMessages: messageResult.deletedCount || 0
+  };
 };

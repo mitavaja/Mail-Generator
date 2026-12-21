@@ -2,15 +2,35 @@ import app from "./app.js";
 import dotenv from "dotenv";
 import connectDB from "./config/db.js";
 import logger from "./utils/logger.js";
+import { deleteOldEmails } from "./services/emailService.js";
 
 dotenv.config();
 
 const PORT = process.env.PORT || 5000;
+const RETENTION_HOURS = Math.max(1, Number(process.env.EMAIL_RETENTION_HOURS) || 24);
 
-// ✅ Connect DB
-connectDB();
+// Connect DB
+connectDB().then(() => {
+  // Run periodic cleanup for expired mailboxes and messages
+  const runCleanup = async () => {
+    try {
+      const { deletedEmails, deletedMessages } = await deleteOldEmails(RETENTION_HOURS);
+      if (deletedEmails > 0 || deletedMessages > 0) {
+        logger("info", `Cleanup removed ${deletedEmails} expired address(es) and ${deletedMessages} message(s)`);
+      }
+    } catch (err) {
+      logger("error", `Cleanup error: ${err.message}`);
+    }
+  };
 
-// ✅ Start server
+  runCleanup();
+  const cleanupInterval = setInterval(runCleanup, 60 * 60 * 1000);
+  if (cleanupInterval.unref) {
+    cleanupInterval.unref();
+  }
+});
+
+// Start server
 app.listen(PORT, () => {
   logger("success", `Server running on port ${PORT}`);
 });
