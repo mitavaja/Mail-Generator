@@ -13,7 +13,7 @@ const emailSchema = new mongoose.Schema({
   },
   provider: {
     type: String,
-    default: "guerrillamail"
+    default: "maildrop"
   },
   providerToken: {
     type: String,

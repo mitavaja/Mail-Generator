@@ -1,18 +1,18 @@
 import crypto from "node:crypto";
 import Email from "../models/Email.js";
-import { createGuerrillaMailbox } from "../services/guerrillaService.js";
+import { createMaildropAddress } from "../services/maildropService.js";
 import logger from "../utils/logger.js";
 
 export const createEmail = async (req, res) => {
   try {
-    const { address, sidToken } = await createGuerrillaMailbox();
+    const address = createMaildropAddress();
     const accessToken = crypto.randomBytes(24).toString("hex");
 
     const email = await Email.create({
       address,
       accessToken,
-      provider: "guerrillamail",
-      providerToken: sidToken
+      provider: "maildrop",
+      providerToken: ""
     });
 
     return res.json({
@@ -24,7 +24,7 @@ export const createEmail = async (req, res) => {
   } catch (err) {
     logger("error", `Email generation failed: ${err.message}`);
     return res.status(503).json({
-      error: "Temporary email provider is currently unavailable. Please try again shortly.",
+      error: "Temporary email service is currently unavailable. Please try again shortly.",
       providerUnavailable: true
     });
   }

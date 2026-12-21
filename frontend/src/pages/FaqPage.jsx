@@ -23,7 +23,7 @@ const faqs = [
   {
     q: "How long do temporary email addresses and messages stay available?",
     icon: Clock,
-    a: "GetTempMail uses MongoDB TTL indexes and scheduled cleanup to remove locally stored addresses and messages after 24 hours. Addresses routed through upstream third-party providers (such as GuerrillaMail) are also governed by that provider's own retention rules. Because deleted messages cannot be restored, save any important information elsewhere immediately."
+    a: "GetTempMail uses MongoDB TTL indexes and scheduled cleanup to remove locally stored addresses and messages after 24 hours. Addresses routed through upstream third-party providers (such as Maildrop) are also governed by that provider's own retention rules. Because deleted messages cannot be restored, save any important information elsewhere immediately."
   },
   {
     q: "Is temporary email safe to use?",

@@ -8,10 +8,10 @@ const CODE_SNIPPETS = {
 curl -X GET "https://gettempmail.in/api/email/generate"
 
 # Example response:
-# { "_id": "...", "address": "abc123@guerrillamailblock.com", "accessToken": "...", "createdAt": "..." }
+# { "_id": "...", "address": "gtm1a2b3c4d5e@maildrop.cc", "accessToken": "...", "createdAt": "..." }
 
 # 2. Check the inbox using your x-inbox-token header
-curl -X GET "https://gettempmail.in/api/messages/abc123@guerrillamailblock.com" \\
+curl -X GET "https://gettempmail.in/api/messages/gtm1a2b3c4d5e@maildrop.cc" \\
   -H "x-inbox-token: YOUR_ACCESS_TOKEN"`,
 
   js: `// 1. Generate a temporary email address

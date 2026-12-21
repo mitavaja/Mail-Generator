@@ -2,7 +2,7 @@ import { useState, useCallback } from "react";
 import API from "../services/api";
 
 const STORAGE_KEY = "gettempmail_active_session";
-const MAX_SESSION_AGE_MS = 50 * 60 * 1000;
+const MAX_SESSION_AGE_MS = 23 * 60 * 60 * 1000;
 
 function readSavedSession() {
   if (typeof window === "undefined") return { address: "", accessToken: "" };
@@ -12,7 +12,12 @@ function readSavedSession() {
     const parsed = JSON.parse(raw);
     const createdAt = Number(parsed?.createdAt || 0);
     const isFresh = createdAt > 0 && Date.now() - createdAt < MAX_SESSION_AGE_MS;
-    if (parsed?.address && parsed?.accessToken && isFresh) {
+    if (
+      parsed?.address &&
+      parsed?.accessToken &&
+      parsed.address.endsWith("@maildrop.cc") &&
+      isFresh
+    ) {
       return { address: parsed.address, accessToken: parsed.accessToken };
     }
     return { address: "", accessToken: "" };

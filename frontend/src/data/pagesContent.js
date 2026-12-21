@@ -134,7 +134,7 @@ export const pagesContent = {
       },
       {
         type: "p",
-        text: "A. Upstream Disposable Mail Provider: Generated disposable addresses route incoming mail through GuerrillaMail's public API (such as @guerrillamailblock.com). Messages received through upstream domains are also subject to that third-party provider's infrastructure, availability, and retention policies, which GetTempMail does not control."
+        text: "A. Upstream Disposable Mail Provider: Generated disposable addresses route incoming mail through Maildrop's public API (@maildrop.cc). Messages received through upstream domains are also subject to that third-party provider's infrastructure, availability, and retention policies, which GetTempMail does not control."
       },
       {
         type: "p",

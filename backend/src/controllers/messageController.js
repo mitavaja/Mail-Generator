@@ -1,9 +1,10 @@
 import Email from "../models/Email.js";
 import Message from "../models/Message.js";
 import {
-  fetchGuerrillaMessages,
-  fetchGuerrillaMessageDetail
-} from "../services/guerrillaService.js";
+  fetchMaildropInbox,
+  fetchMaildropMessageDetail,
+  extractBodyFromRawData
+} from "../services/maildropService.js";
 import { isPlainString, stripHtmlToText, decodeMimeSubject } from "../utils/sanitize.js";
 import logger from "../utils/logger.js";
 
@@ -27,10 +28,10 @@ async function verifyInboxOwnership(email, token) {
 
 export function resolveNormalizedSubject(detail, item) {
   const candidates = [
-    detail?.mail_subject,
     detail?.subject,
-    item?.mail_subject,
-    item?.subject
+    detail?.mail_subject,
+    item?.subject,
+    item?.mail_subject
   ];
   for (const candidate of candidates) {
     if (typeof candidate === "string") {
@@ -68,33 +69,31 @@ export const getMessages = async (req, res) => {
     const record = auth.record;
     let providerUnavailable = false;
 
-    if (record.provider === "guerrillamail" && record.providerToken) {
+    if (record.provider === "maildrop" && email.endsWith("@maildrop.cc")) {
+      const mailbox = email.split("@")[0];
       try {
-        const remoteList = await fetchGuerrillaMessages(record.providerToken);
+        const remoteList = await fetchMaildropInbox(mailbox);
         for (const item of remoteList) {
-          const extId = String(item.mail_id || "");
+          const extId = String(item.id || "");
           if (!extId) continue;
 
           const existing = await Message.findOne({ to: email, externalId: extId });
           if (!existing) {
-            const detail = await fetchGuerrillaMessageDetail(record.providerToken, extId);
-            const rawBody = detail?.mail_body || item.mail_excerpt || "";
+            const detail = await fetchMaildropMessageDetail(mailbox, extId);
+            const rawBody = detail?.html || extractBodyFromRawData(detail?.data) || "";
             const safeTextBody = stripHtmlToText(rawBody);
             const normalizedSubject = resolveNormalizedSubject(detail, item);
-            const createdAt = detail?.mail_timestamp
-              ? new Date(Number(detail.mail_timestamp) * 1000)
-              : new Date();
+            const createdAt = detail?.date || item?.date ? new Date(detail?.date || item.date) : new Date();
 
             await Message.create({
               to: email,
-              from: String(detail?.mail_from || item.mail_from || "Unknown Sender"),
+              from: String(detail?.headerfrom || item.headerfrom || "Unknown Sender"),
               subject: normalizedSubject,
               body: safeTextBody,
               externalId: extId,
               createdAt: Number.isNaN(createdAt.getTime()) ? new Date() : createdAt
             });
           } else if (!existing.subject || existing.subject === "(No Subject)") {
-            // Preserve list subject if a cached record previously lacked it
             const listSubject = resolveNormalizedSubject(null, item);
             if (listSubject !== "(No Subject)") {
               existing.subject = listSubject;
@@ -104,10 +103,10 @@ export const getMessages = async (req, res) => {
         }
       } catch (err) {
         providerUnavailable = true;
-        logger("error", `Upstream inbox sync error: ${err.message}`);
+        logger("error", `Upstream Maildrop sync error: ${err.message}`);
       }
     } else {
-      providerUnavailable = true;
+      return res.status(403).json({ error: "Inbox session expired. Please generate a new address." });
     }
 
     const messages = await Message.find({ to: email })
