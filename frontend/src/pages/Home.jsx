@@ -245,8 +245,8 @@ export default function Home() {
                 {homepageContent.comparison.rows.map((row) => (
                   <tr key={row.feature}>
                     <th scope="row">{row.feature}</th>
-                    <td>{row.temp}</td>
-                    <td>{row.permanent}</td>
+                    <td data-label="Temporary Email">{row.temp}</td>
+                    <td data-label="Permanent Email">{row.permanent}</td>
                   </tr>
                 ))}
               </tbody>

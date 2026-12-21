@@ -73,7 +73,7 @@ export default function EmailBox({ email, generateEmail, isGenerating = false, e
             onClick={handleCopy}
             title="Click to copy email address"
           />
-          <span className="email-input-hint">Click address or Copy button</span>
+          <span className="email-input-hint">Tap address or Copy button</span>
         </div>
 
         <button

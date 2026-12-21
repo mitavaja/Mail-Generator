@@ -112,7 +112,7 @@ export default function DynamicContentPage({ pageKey: propPageKey, canonicalPath
       <div className="dashboard-grid">
         <div className="dashboard-main">
           <article className="card-container blog-full-post">
-            <div className="blog-card-meta" style={{ marginBottom: "12px" }}>
+            <div className="page-meta-bar">
               <span className="blog-badge-category">{page.badge || "Information"}</span>
               <span className="meta-updated-text">
                 Last Updated: <strong>{page.lastUpdated}</strong>
