@@ -23,7 +23,7 @@ const faqs = [
   {
     q: "How long do temporary email addresses and messages stay available?",
     icon: Clock,
-    a: "GetTempMail schedules automated cleanup in our MongoDB database for addresses and messages older than 24 hours. Addresses routed through third-party domains (such as 1secmail) are also governed by that upstream provider's retention rules. Because deleted messages cannot be restored, save any important information elsewhere immediately."
+    a: "GetTempMail uses MongoDB TTL indexes and scheduled cleanup to remove locally stored addresses and messages after 24 hours. Addresses routed through upstream third-party providers (such as GuerrillaMail) are also governed by that provider's own retention rules. Because deleted messages cannot be restored, save any important information elsewhere immediately."
   },
   {
     q: "Is temporary email safe to use?",
@@ -38,7 +38,7 @@ const faqs = [
   {
     q: "Can I send emails from GetTempMail?",
     icon: Send,
-    a: "Yes. The Compose & Send panel lets you send outbound test messages from your generated address via our configured SMTP relay. Outbound sending is rate-limited and strictly for legitimate testing—not bulk mail or spam."
+    a: "No. Public outbound email sending is disabled to prevent spam and relay abuse. GetTempMail is designed strictly for receiving verification links and short-term messages."
   },
   {
     q: "Do I need to register or pay to use GetTempMail?",

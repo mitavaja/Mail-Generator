@@ -76,7 +76,7 @@ export default function DynamicContentPage({ pageKey: propPageKey, canonicalPath
       } catch (err) {
         setFormError(
           err?.response?.data?.error ||
-            "Unable to send your message right now. Please try again or email support@gettempmail.in."
+            "Unable to send your message right now. Please try again shortly."
         );
       } finally {
         setIsSending(false);
@@ -275,8 +275,8 @@ export default function DynamicContentPage({ pageKey: propPageKey, canonicalPath
               <li>
                 <span className="feature-marker">&#10003;</span>
                 <div>
-                  <strong>Support Email</strong>
-                  <p>Reach us at <code>support@gettempmail.in</code></p>
+                  <strong>Session Access Token</strong>
+                  <p>Generated inboxes require your browser session token to read messages.</p>
                 </div>
               </li>
             </ul>

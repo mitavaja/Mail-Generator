@@ -50,7 +50,7 @@ export const pagesContent = {
       },
       {
         type: "p",
-        text: "Questions, bug reports, or compliance inquiries can be sent through our Contact page or addressed to support@gettempmail.in. (Website operator: please confirm your legal entity name, location, and support mailbox forwarding before final AdSense submission.)"
+        text: "Questions, bug reports, or compliance inquiries can be sent directly through our Contact page. (Website operator: please confirm your legal entity name, location, and configure a dedicated support mailbox with MX records if you wish to display a direct email address.)"
       }
     ]
   },
@@ -70,7 +70,7 @@ export const pagesContent = {
       },
       {
         type: "p",
-        text: "If you have feedback about GetTempMail, notice a broken feature, have a privacy question, or need to report misuse of our platform, please use the contact form below or email support@gettempmail.in."
+        text: "If you have feedback about GetTempMail, notice a broken feature, have a privacy question, or need to report misuse of our platform, please submit the contact form below."
       },
       {
         type: "p",
@@ -110,11 +110,11 @@ export const pagesContent = {
       },
       {
         type: "p",
-        text: "A. Temporary Email Addresses and Messages: When you generate a temporary email address, that generated address and any incoming or outbound messages associated with it are stored in our MongoDB database so your browser can display them. We do not ask you to register with your real name, phone number, or password."
+        text: "A. Temporary Email Addresses and Messages: When you generate a temporary email address, that generated address, a random session access token, and any incoming messages synced for it are stored in our MongoDB database so your browser can display them. Messages are sanitized into plain text before storage. We do not ask you to register with your real name, phone number, or password."
       },
       {
         type: "p",
-        text: "B. Contact Form Submissions: When you submit the Contact Us form, your name, email address, subject, and message are transmitted via our SMTP mail configuration to the site administrator's configured mailbox solely to read and reply to your inquiry."
+        text: "B. Contact Form Submissions: When you submit the Contact Us form, your name, email address, subject, and message are saved in our MongoDB database and, when SMTP forwarding is configured, transmitted to the site administrator solely to read and reply to your inquiry."
       },
       {
         type: "p",
@@ -134,7 +134,7 @@ export const pagesContent = {
       },
       {
         type: "p",
-        text: "A. Upstream Disposable Mail Providers: Addresses generated on third-party domains (such as @1secmail.com, @1secmail.org, and @1secmail.net) retrieve incoming mail via the 1secmail.com API. Messages routed through those domains are also subject to that third-party provider's infrastructure and retention rules."
+        text: "A. Upstream Disposable Mail Provider: Generated disposable addresses route incoming mail through GuerrillaMail's public API (such as @guerrillamailblock.com). Messages received through upstream domains are also subject to that third-party provider's infrastructure, availability, and retention policies, which GetTempMail does not control."
       },
       {
         type: "p",
@@ -150,7 +150,7 @@ export const pagesContent = {
       },
       {
         type: "p",
-        text: "GetTempMail uses browser localStorage to remember your currently active temporary email address across page reloads (gettempmail_active_email) and to save your cookie banner choice (gettempmail_cookie_consent). Third-party advertising scripts such as Google AdSense may set cookies subject to your consent preferences and browser settings. See our Cookie Policy for more details."
+        text: "GetTempMail uses browser localStorage to remember your currently active temporary email session (gettempmail_active_session) and to save your cookie banner choice (gettempmail_cookie_consent). Third-party advertising scripts such as Google AdSense may set cookies subject to your consent preferences and browser settings. See our Cookie Policy for more details."
       },
       {
         type: "h2",
@@ -166,7 +166,7 @@ export const pagesContent = {
       },
       {
         type: "p",
-        text: "Depending on your jurisdiction (such as the EEA, UK, or California), you may have rights regarding access, deletion, or objection to data processing, as well as the right to withdraw advertising cookie consent via the Cookie Preferences control in our footer. To contact us about privacy matters, email support@gettempmail.in."
+        text: "Depending on your jurisdiction (such as the EEA, UK, or California), you may have rights regarding access, deletion, or objection to data processing, as well as the right to withdraw advertising cookie consent via the Cookie Preferences control in our footer. To contact us about privacy matters, please use our Contact Us form."
       }
     ]
   },
@@ -226,7 +226,7 @@ export const pagesContent = {
       },
       {
         type: "p",
-        text: "If you have questions about these Terms and Conditions, please contact us via our Contact page or at support@gettempmail.in."
+        text: "If you have questions about these Terms and Conditions, please contact us via our Contact page."
       }
     ]
   },

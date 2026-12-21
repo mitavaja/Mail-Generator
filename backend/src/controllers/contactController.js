@@ -1,13 +1,25 @@
+import ContactMessage from "../models/ContactMessage.js";
 import { sendMail } from "../services/mailSender.js";
+import { isPlainString, sanitizeHeaderValue } from "../utils/sanitize.js";
+import logger from "../utils/logger.js";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const handleContactSubmit = async (req, res) => {
   try {
-    const name = String(req.body?.name || "").trim();
-    const email = String(req.body?.email || "").trim();
-    const subject = String(req.body?.subject || "").trim();
-    const message = String(req.body?.message || "").trim();
+    if (
+      !isPlainString(req.body?.name) ||
+      !isPlainString(req.body?.email) ||
+      !isPlainString(req.body?.message) ||
+      (req.body?.subject !== undefined && !isPlainString(req.body?.subject))
+    ) {
+      return res.status(400).json({ success: false, error: "Invalid input format." });
+    }
+
+    const name = sanitizeHeaderValue(req.body.name);
+    const email = sanitizeHeaderValue(req.body.email).toLowerCase();
+    const subject = sanitizeHeaderValue(req.body.subject || "");
+    const message = String(req.body.message).trim();
 
     if (!name || !email || !message) {
       return res.status(400).json({ success: false, error: "Name, email, and message are required." });
@@ -21,15 +33,12 @@ export const handleContactSubmit = async (req, res) => {
       return res.status(400).json({ success: false, error: "One or more fields exceed the allowed character limit." });
     }
 
+    let emailDelivered = false;
     const recipient = process.env.CONTACT_RECEIVER_EMAIL || process.env.EMAIL_USER;
-    if (!recipient) {
-      return res.status(503).json({
-        success: false,
-        error: "Contact email service is not configured on the server."
-      });
-    }
 
-    const emailBody = `You have received a new message from the contact form on GetTempMail.
+    if (recipient) {
+      try {
+        const emailBody = `You have received a new message from the contact form on GetTempMail.
 
 Name: ${name}
 Email: ${email}
@@ -37,16 +46,44 @@ Subject: ${subject || "No Subject"}
 Message:
 ${message}
 `;
+        await sendMail({
+          from: email,
+          to: recipient,
+          subject: `[Contact Form] ${subject || "New Message"}`,
+          text: emailBody
+        });
+        emailDelivered = true;
+      } catch (mailErr) {
+        logger("error", `Contact SMTP delivery failed: ${mailErr.message}`);
+      }
+    }
 
-    await sendMail({
-      from: email,
-      to: recipient,
-      subject: `[Contact Form] ${subject || "New Message"}`,
-      text: emailBody
+    await ContactMessage.create({
+      name,
+      email,
+      subject: subject || "No Subject",
+      message,
+      emailDelivered
     });
 
-    res.json({ success: true, message: "Contact message sent successfully" });
+    if (emailDelivered) {
+      return res.json({
+        success: true,
+        deliveredByEmail: true,
+        message: "Contact message sent successfully."
+      });
+    }
+
+    return res.json({
+      success: true,
+      deliveredByEmail: false,
+      message: "Your inquiry has been saved. Note: automated email forwarding is pending SMTP configuration."
+    });
   } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    logger("error", `Contact handler error: ${err.message}`);
+    return res.status(500).json({
+      success: false,
+      error: "Unable to process your contact submission right now."
+    });
   }
 };

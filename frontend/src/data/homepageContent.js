@@ -226,7 +226,7 @@ export const homepageContent = {
     },
     {
       q: "Can I send emails using GetTempMail?",
-      a: "Yes. The Compose & Send panel lets you send test messages from your active temporary address. Outbound sending is rate-limited and must not be used for spam, phishing, or unsolicited bulk messages."
+      a: "No. GetTempMail is a receive-only disposable inbox utility. Public outbound email relaying is intentionally disabled to prevent spam, spoofing, and abuse."
     },
     {
       q: "Should I use temporary email for banking, shopping receipts, or primary accounts?",

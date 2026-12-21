@@ -1,19 +1,25 @@
 import { useState, useCallback } from "react";
 import API from "../services/api";
 
-const STORAGE_KEY = "gettempmail_active_email";
+const STORAGE_KEY = "gettempmail_active_session";
 
-function readSavedEmail() {
-  if (typeof window === "undefined") return "";
+function readSavedSession() {
+  if (typeof window === "undefined") return { address: "", accessToken: "" };
   try {
-    return window.localStorage.getItem(STORAGE_KEY) || "";
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { address: "", accessToken: "" };
+    const parsed = JSON.parse(raw);
+    if (parsed?.address && parsed?.accessToken) {
+      return { address: parsed.address, accessToken: parsed.accessToken };
+    }
+    return { address: "", accessToken: "" };
   } catch {
-    return "";
+    return { address: "", accessToken: "" };
   }
 }
 
 export default function useEmail() {
-  const [email, setEmail] = useState(() => readSavedEmail());
+  const [session, setSession] = useState(() => readSavedSession());
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState("");
 
@@ -23,17 +29,22 @@ export default function useEmail() {
     try {
       const res = await API.get("/email/generate");
       const address = res.data?.address || "";
-      setEmail(address);
-      if (typeof window !== "undefined" && address) {
+      const accessToken = res.data?.accessToken || "";
+      const next = { address, accessToken };
+      setSession(next);
+      if (typeof window !== "undefined" && address && accessToken) {
         try {
-          window.localStorage.setItem(STORAGE_KEY, address);
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
         } catch {
           // Ignore storage quota or privacy mode errors
         }
       }
       return address;
     } catch (err) {
-      setError(err?.response?.data?.error || "Unable to generate a temporary email right now.");
+      setError(
+        err?.response?.data?.error ||
+          "Unable to generate a temporary email right now. Please try again."
+      );
       return "";
     } finally {
       setIsGenerating(false);
@@ -41,13 +52,20 @@ export default function useEmail() {
   }, []);
 
   const ensureEmail = useCallback(async () => {
-    const existing = readSavedEmail();
-    if (existing) {
-      setEmail(existing);
-      return existing;
+    const existing = readSavedSession();
+    if (existing.address && existing.accessToken) {
+      setSession(existing);
+      return existing.address;
     }
     return generateEmail();
   }, [generateEmail]);
 
-  return { email, generateEmail, ensureEmail, isGenerating, error };
+  return {
+    email: session.address,
+    accessToken: session.accessToken,
+    generateEmail,
+    ensureEmail,
+    isGenerating,
+    error
+  };
 }

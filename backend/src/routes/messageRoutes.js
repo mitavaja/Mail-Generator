@@ -1,15 +1,21 @@
 import express from "express";
-import { sendEmail, getMessages } from "../controllers/messageController.js";
+import { sendEmail, getMessages, deleteMessage } from "../controllers/messageController.js";
 import { createRateLimiter } from "../middleware/rateLimiter.js";
 
 const router = express.Router();
 const sendLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
-  max: 15,
-  message: "Too many outbound messages sent. Please wait before sending again."
+  max: 10,
+  message: "Too many requests."
+});
+const inboxLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  max: 30,
+  message: "Too many inbox refresh requests. Please wait a moment."
 });
 
 router.post("/send", sendLimiter, sendEmail);
-router.get("/:email", getMessages);
+router.get("/:email", inboxLimiter, getMessages);
+router.delete("/:email/:id", inboxLimiter, deleteMessage);
 
 export default router;

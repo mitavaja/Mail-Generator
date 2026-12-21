@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 
 export default function Home() {
-  const { email, ensureEmail, generateEmail, isGenerating, error } = useEmail();
+  const { email, accessToken, ensureEmail, generateEmail, isGenerating, error } = useEmail();
   const [activeFaq, setActiveFaq] = useState(0);
 
   useEffect(() => {
@@ -117,7 +117,7 @@ export default function Home() {
             <SendMail fromEmail={email} />
           </div>
           <div className="workspace-column">
-            <Inbox email={email} />
+            <Inbox email={email} accessToken={accessToken} onSessionExpired={generateEmail} />
           </div>
         </div>
       </section>

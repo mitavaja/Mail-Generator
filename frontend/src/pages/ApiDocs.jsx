@@ -4,22 +4,25 @@ import { Code, Server, Cpu, Copy, Check, ChevronRight } from "lucide-react";
 import { applyPageSeo } from "../utils/seo";
 
 const CODE_SNIPPETS = {
-  curl: `# 1. Generate a new temporary email address
+  curl: `# 1. Generate a new temporary email address + session token
 curl -X GET "https://gettempmail.in/api/email/generate"
 
 # Example response:
-# { "_id": "...", "address": "a1b2c3@1secmail.com", "createdAt": "..." }
+# { "_id": "...", "address": "abc123@guerrillamailblock.com", "accessToken": "...", "createdAt": "..." }
 
-# 2. Check the inbox for incoming messages
-curl -X GET "https://gettempmail.in/api/messages/a1b2c3@1secmail.com"`,
+# 2. Check the inbox using your x-inbox-token header
+curl -X GET "https://gettempmail.in/api/messages/abc123@guerrillamailblock.com" \\
+  -H "x-inbox-token: YOUR_ACCESS_TOKEN"`,
 
   js: `// 1. Generate a temporary email address
 const genRes = await fetch("https://gettempmail.in/api/email/generate");
-const { address } = await genRes.json();
+const { address, accessToken } = await genRes.json();
 console.log("Temporary email:", address);
 
-// 2. Fetch inbox messages
-const msgRes = await fetch(\`https://gettempmail.in/api/messages/\${encodeURIComponent(address)}\`);
+// 2. Fetch inbox messages with session token
+const msgRes = await fetch(\`https://gettempmail.in/api/messages/\${encodeURIComponent(address)}\`, {
+  headers: { "x-inbox-token": accessToken }
+});
 const messages = await msgRes.json();
 console.log("Messages:", messages);`,
 
@@ -27,11 +30,12 @@ console.log("Messages:", messages);`,
 
 async function checkTempInbox() {
   const { data } = await axios.get("https://gettempmail.in/api/email/generate");
-  const address = data.address;
+  const { address, accessToken } = data;
   console.log("Generated address:", address);
 
   const inbox = await axios.get(
-    \`https://gettempmail.in/api/messages/\${encodeURIComponent(address)}\`
+    \`https://gettempmail.in/api/messages/\${encodeURIComponent(address)}\`,
+    { headers: { "x-inbox-token": accessToken } }
   );
   console.log("Message count:", inbox.data.length);
 }
@@ -45,11 +49,16 @@ base_url = "https://gettempmail.in/api"
 
 # 1. Generate address
 res = requests.get(f"{base_url}/email/generate", timeout=10)
-address = res.json()["address"]
-print("Generated mailbox:", address)
+payload = res.json()
+address = payload["address"]
+token = payload["accessToken"]
 
 # 2. Fetch messages
-inbox = requests.get(f"{base_url}/messages/{quote(address)}", timeout=10)
+inbox = requests.get(
+    f"{base_url}/messages/{quote(address)}",
+    headers={"x-inbox-token": token},
+    timeout=10,
+)
 print("Inbox messages:", inbox.json())`
 };
 

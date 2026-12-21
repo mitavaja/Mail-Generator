@@ -1,10 +1,28 @@
 import mongoose from "mongoose";
 
 const emailSchema = new mongoose.Schema({
-  address: String,
+  address: {
+    type: String,
+    required: true,
+    index: true
+  },
+  accessToken: {
+    type: String,
+    required: true,
+    index: true
+  },
+  provider: {
+    type: String,
+    default: "guerrillamail"
+  },
+  providerToken: {
+    type: String,
+    default: ""
+  },
   createdAt: {
     type: Date,
-    default: Date.now
+    default: Date.now,
+    expires: 86400
   }
 });
 

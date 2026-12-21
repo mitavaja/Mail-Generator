@@ -27,10 +27,10 @@ export default function Footer() {
             email habits online.
           </p>
           <div className="footer-support-row">
-            Contact:{" "}
-            <a href="mailto:support@gettempmail.in" className="footer-support-link">
-              support@gettempmail.in
-            </a>
+            Need help?{" "}
+            <Link to="/contact" className="footer-support-link">
+              Contact us via the Contact Form
+            </Link>
           </div>
         </div>
 
