@@ -33,6 +33,25 @@ export const handleContactSubmit = async (req, res) => {
       return res.status(400).json({ success: false, error: "One or more fields exceed the allowed character limit." });
     }
 
+    const normalizedSubject = subject || "No Subject";
+
+    // Prevent duplicate submissions within a 5-minute window
+    const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
+    const duplicate = await ContactMessage.findOne({
+      email,
+      subject: normalizedSubject,
+      message,
+      createdAt: { $gte: fiveMinutesAgo }
+    }).lean();
+
+    if (duplicate) {
+      return res.status(429).json({
+        success: false,
+        duplicate: true,
+        error: "This inquiry was already submitted recently. Please wait a few minutes before sending again."
+      });
+    }
+
     let emailDelivered = false;
     const recipient = process.env.CONTACT_RECEIVER_EMAIL || process.env.EMAIL_USER;
 
@@ -42,14 +61,14 @@ export const handleContactSubmit = async (req, res) => {
 
 Name: ${name}
 Email: ${email}
-Subject: ${subject || "No Subject"}
+Subject: ${normalizedSubject}
 Message:
 ${message}
 `;
         await sendMail({
-          from: email,
+          replyTo: email,
           to: recipient,
-          subject: `[Contact Form] ${subject || "New Message"}`,
+          subject: `[Contact Form] ${normalizedSubject}`,
           text: emailBody
         });
         emailDelivered = true;
@@ -61,7 +80,7 @@ ${message}
     await ContactMessage.create({
       name,
       email,
-      subject: subject || "No Subject",
+      subject: normalizedSubject,
       message,
       emailDelivered
     });
@@ -69,6 +88,7 @@ ${message}
     if (emailDelivered) {
       return res.json({
         success: true,
+        saved: true,
         deliveredByEmail: true,
         message: "Contact message sent successfully."
       });
@@ -76,8 +96,9 @@ ${message}
 
     return res.json({
       success: true,
+      saved: true,
       deliveredByEmail: false,
-      message: "Your inquiry has been saved. Note: automated email forwarding is pending SMTP configuration."
+      message: "Your inquiry was saved in our database, but email forwarding failed because Gmail SMTP credentials require owner configuration."
     });
   } catch (err) {
     logger("error", `Contact handler error: ${err.message}`);

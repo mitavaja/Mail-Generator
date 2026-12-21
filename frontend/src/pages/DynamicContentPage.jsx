@@ -19,6 +19,8 @@ export default function DynamicContentPage({ pageKey: propPageKey, canonicalPath
   const resolvedPath = canonicalPath || `/${pageKey}`;
 
   const [formSubmitted, setFormSubmitted] = useState(false);
+  const [submitNotice, setSubmitNotice] = useState("");
+  const [deliveredByEmail, setDeliveredByEmail] = useState(true);
   const [contactData, setContactData] = useState({ name: "", email: "", subject: "", message: "" });
   const [isSending, setIsSending] = useState(false);
   const [formError, setFormError] = useState("");
@@ -70,7 +72,12 @@ export default function DynamicContentPage({ pageKey: propPageKey, canonicalPath
     if (contactData.name.trim() && contactData.email.trim() && contactData.message.trim()) {
       setIsSending(true);
       try {
-        await API.post("/contact", contactData);
+        const res = await API.post("/contact", contactData);
+        setDeliveredByEmail(res.data?.deliveredByEmail !== false);
+        setSubmitNotice(
+          res.data?.message ||
+            "Thank you for reaching out. Your inquiry has been received."
+        );
         setFormSubmitted(true);
         setContactData({ name: "", email: "", subject: "", message: "" });
       } catch (err) {
@@ -159,12 +166,18 @@ export default function DynamicContentPage({ pageKey: propPageKey, canonicalPath
                   Send a Message
                 </h2>
                 {formSubmitted ? (
-                  <div className="card-container empty-state-premium" style={{ border: "2px solid var(--success)", padding: "40px 20px" }}>
-                    <div className="empty-state-icon-decor" style={{ backgroundColor: "var(--success-glow)" }}>
-                      <CheckCircle size={36} style={{ color: "var(--success)" }} aria-hidden="true" />
+                  <div className="card-container empty-state-premium" style={{ border: `2px solid ${deliveredByEmail ? "var(--success)" : "var(--warning)"}`, padding: "40px 20px" }}>
+                    <div className="empty-state-icon-decor" style={{ backgroundColor: deliveredByEmail ? "var(--success-glow)" : "#FEF3C7" }}>
+                      {deliveredByEmail ? (
+                        <CheckCircle size={36} style={{ color: "var(--success)" }} aria-hidden="true" />
+                      ) : (
+                        <AlertTriangle size={36} style={{ color: "var(--warning)" }} aria-hidden="true" />
+                      )}
                     </div>
-                    <h3 style={{ color: "var(--success)" }}>Message Sent Successfully</h3>
-                    <p>Thank you for reaching out. Your message has been forwarded to our support inbox.</p>
+                    <h3 style={{ color: deliveredByEmail ? "var(--success)" : "#92400E" }}>
+                      {deliveredByEmail ? "Message Sent Successfully" : "Inquiry Saved (Email Forwarding Pending)"}
+                    </h3>
+                    <p>{submitNotice}</p>
                     <button
                       type="button"
                       className="btn-action-generate"

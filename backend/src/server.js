@@ -3,6 +3,7 @@ import dotenv from "dotenv";
 import connectDB from "./config/db.js";
 import logger from "./utils/logger.js";
 import { deleteOldEmails } from "./services/emailService.js";
+import { verifyMailTransport } from "./services/mailSender.js";
 
 dotenv.config();
 
@@ -31,6 +32,12 @@ connectDB().then(() => {
 });
 
 // Start server
-app.listen(PORT, () => {
+app.listen(PORT, async () => {
   logger("success", `Server running on port ${PORT}`);
+  const smtpStatus = await verifyMailTransport();
+  if (smtpStatus.ok) {
+    logger("success", "SMTP mail transport verified");
+  } else {
+    logger("error", `SMTP transport unverified (${smtpStatus.code}): ${smtpStatus.error}`);
+  }
 });

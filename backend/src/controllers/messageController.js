@@ -4,7 +4,7 @@ import {
   fetchGuerrillaMessages,
   fetchGuerrillaMessageDetail
 } from "../services/guerrillaService.js";
-import { isPlainString, stripHtmlToText } from "../utils/sanitize.js";
+import { isPlainString, stripHtmlToText, decodeMimeSubject } from "../utils/sanitize.js";
 import logger from "../utils/logger.js";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -23,6 +23,24 @@ async function verifyInboxOwnership(email, token) {
   }
 
   return { ok: true, record };
+}
+
+export function resolveNormalizedSubject(detail, item) {
+  const candidates = [
+    detail?.mail_subject,
+    detail?.subject,
+    item?.mail_subject,
+    item?.subject
+  ];
+  for (const candidate of candidates) {
+    if (typeof candidate === "string") {
+      const decoded = decodeMimeSubject(candidate);
+      if (decoded.length > 0) {
+        return decoded;
+      }
+    }
+  }
+  return "(No Subject)";
 }
 
 // Public outbound email relaying is disabled to prevent spam and spoofing abuse
@@ -57,11 +75,12 @@ export const getMessages = async (req, res) => {
           const extId = String(item.mail_id || "");
           if (!extId) continue;
 
-          const exists = await Message.findOne({ to: email, externalId: extId }).lean();
-          if (!exists) {
+          const existing = await Message.findOne({ to: email, externalId: extId });
+          if (!existing) {
             const detail = await fetchGuerrillaMessageDetail(record.providerToken, extId);
             const rawBody = detail?.mail_body || item.mail_excerpt || "";
             const safeTextBody = stripHtmlToText(rawBody);
+            const normalizedSubject = resolveNormalizedSubject(detail, item);
             const createdAt = detail?.mail_timestamp
               ? new Date(Number(detail.mail_timestamp) * 1000)
               : new Date();
@@ -69,11 +88,18 @@ export const getMessages = async (req, res) => {
             await Message.create({
               to: email,
               from: String(detail?.mail_from || item.mail_from || "Unknown Sender"),
-              subject: String(detail?.mail_subject || item.mail_subject || "(No Subject)"),
+              subject: normalizedSubject,
               body: safeTextBody,
               externalId: extId,
               createdAt: Number.isNaN(createdAt.getTime()) ? new Date() : createdAt
             });
+          } else if (!existing.subject || existing.subject === "(No Subject)") {
+            // Preserve list subject if a cached record previously lacked it
+            const listSubject = resolveNormalizedSubject(null, item);
+            if (listSubject !== "(No Subject)") {
+              existing.subject = listSubject;
+              await existing.save();
+            }
           }
         }
       } catch (err) {
