@@ -1,5 +1,6 @@
 import Email from "../models/Email.js";
 import Message from "../models/Message.js";
+import { fetchTempMailIoMessages } from "../services/tempMailIoService.js";
 import {
   fetchMaildropInbox,
   fetchMaildropMessageDetail,
@@ -69,7 +70,42 @@ export const getMessages = async (req, res) => {
     const record = auth.record;
     let providerUnavailable = false;
 
-    if (record.provider === "maildrop" && email.endsWith("@maildrop.cc")) {
+    if (record.provider === "tempmailio") {
+      try {
+        const remoteList = await fetchTempMailIoMessages(email);
+        for (const item of remoteList) {
+          const extId = String(item.id || "");
+          if (!extId) continue;
+
+          const existing = await Message.findOne({ to: email, externalId: extId });
+          if (!existing) {
+            const safeTextBody =
+              (typeof item.body_text === "string" && item.body_text.trim()) ||
+              stripHtmlToText(item.body_html || "");
+            const normalizedSubject = resolveNormalizedSubject(item, null);
+            const createdAt = item.created_at ? new Date(item.created_at) : new Date();
+
+            await Message.create({
+              to: email,
+              from: String(item.from || "Unknown Sender"),
+              subject: normalizedSubject,
+              body: safeTextBody,
+              externalId: extId,
+              createdAt: Number.isNaN(createdAt.getTime()) ? new Date() : createdAt
+            });
+          } else if (!existing.subject || existing.subject === "(No Subject)") {
+            const freshSubject = resolveNormalizedSubject(item, null);
+            if (freshSubject !== "(No Subject)") {
+              existing.subject = freshSubject;
+              await existing.save();
+            }
+          }
+        }
+      } catch (err) {
+        providerUnavailable = true;
+        logger("error", `Upstream temp-mail.io sync error: ${err.message}`);
+      }
+    } else if (record.provider === "maildrop" && email.endsWith("@maildrop.cc")) {
       const mailbox = email.split("@")[0];
       try {
         const remoteList = await fetchMaildropInbox(mailbox);

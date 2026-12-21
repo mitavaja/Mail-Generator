@@ -15,7 +15,8 @@ function readSavedSession() {
     if (
       parsed?.address &&
       parsed?.accessToken &&
-      parsed.address.endsWith("@maildrop.cc") &&
+      !parsed.address.endsWith("@guerrillamailblock.com") &&
+      !parsed.address.endsWith("@maildrop.cc") &&
       isFresh
     ) {
       return { address: parsed.address, accessToken: parsed.accessToken };

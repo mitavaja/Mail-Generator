@@ -1,18 +1,32 @@
 import crypto from "node:crypto";
 import Email from "../models/Email.js";
+import { createTempMailIoAddress } from "../services/tempMailIoService.js";
 import { createMaildropAddress } from "../services/maildropService.js";
 import logger from "../utils/logger.js";
 
 export const createEmail = async (req, res) => {
   try {
-    const address = createMaildropAddress();
+    let address = "";
+    let provider = "tempmailio";
+    let providerToken = "";
+
+    try {
+      const created = await createTempMailIoAddress();
+      address = created.address;
+      providerToken = created.token;
+    } catch (primaryErr) {
+      logger("error", `Primary provider failed, falling back to Maildrop: ${primaryErr.message}`);
+      address = createMaildropAddress();
+      provider = "maildrop";
+    }
+
     const accessToken = crypto.randomBytes(24).toString("hex");
 
     const email = await Email.create({
       address,
       accessToken,
-      provider: "maildrop",
-      providerToken: ""
+      provider,
+      providerToken
     });
 
     return res.json({
