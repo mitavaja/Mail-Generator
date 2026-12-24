@@ -1,0 +1,15 @@
+# Environment variables (never commit real secrets)
+.env
+.env.*
+!.env.example
+
+# Dependencies and build artifacts
+node_modules/
+dist/
+.ssr-temp/
+
+# Backups and OS files
+*.bak
+*.bak*
+.DS_Store
+Thumbs.db

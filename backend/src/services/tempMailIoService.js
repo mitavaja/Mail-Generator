@@ -39,9 +39,35 @@ export async function createTempMailIoAddress() {
 }
 
 export async function fetchTempMailIoMessages(email) {
-  const data = await fetchJsonWithRetry(
-    `${BASE_URL}/email/${encodeURIComponent(email)}/messages`,
-    { method: "GET" }
-  );
-  return Array.isArray(data) ? data : [];
+  let lastError;
+  for (let attempt = 0; attempt <= 1; attempt++) {
+    try {
+      const res = await fetch(`${BASE_URL}/email/${encodeURIComponent(email)}/messages`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          "User-Agent": "GetTempMail/1.0 (+https://gettempmail.in)"
+        },
+        signal: AbortSignal.timeout(6000)
+      });
+
+      if (res.status === 400 || res.status === 404) {
+        const errBody = await res.json().catch(() => null);
+        if (errBody?.code === 101 || /email not found/i.test(String(errBody?.message || ""))) {
+          return [];
+        }
+        throw new Error(`temp-mail.io HTTP ${res.status}`);
+      }
+
+      if (!res.ok) {
+        throw new Error(`temp-mail.io HTTP ${res.status}`);
+      }
+
+      const data = await res.json();
+      return Array.isArray(data) ? data : [];
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  throw lastError;
 }
