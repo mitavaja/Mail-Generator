@@ -39,10 +39,14 @@ export async function createTempMailIoAddress() {
 }
 
 export async function fetchTempMailIoMessages(email) {
+  const safeEmail = String(email || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(safeEmail)) {
+    return [];
+  }
   let lastError;
   for (let attempt = 0; attempt <= 1; attempt++) {
     try {
-      const res = await fetch(`${BASE_URL}/email/${encodeURIComponent(email)}/messages`, {
+      const res = await fetch(`${BASE_URL}/email/${safeEmail}/messages`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
