@@ -188,6 +188,15 @@ export default function BlogPost() {
                     </pre>
                   );
                 }
+                if (section.type === "ul" && Array.isArray(section.items)) {
+                  return (
+                    <ul key={index} className="article-checklist">
+                      {section.items.map((item, itemIdx) => (
+                        <li key={itemIdx}>{item}</li>
+                      ))}
+                    </ul>
+                  );
+                }
                 return null;
               })}
 
