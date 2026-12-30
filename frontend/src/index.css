@@ -3282,37 +3282,54 @@ p, li, a, code, h1, h2, h3, h4, .sender-name, .subject-title, .mail-body-content
 
 .inbox-filter-bar {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: stretch;
   gap: 10px;
-  align-items: center;
-  justify-content: space-between;
   margin-bottom: 14px;
-  padding: 10px 12px;
+  padding: 12px;
   background: #f8fafc;
   border: 1px solid var(--navy-200);
   border-radius: 12px;
 }
 
+.premium-inbox-card > .card-header-flex {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.premium-inbox-card .inbox-header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.premium-inbox-card .live-listener-pill {
+  margin-left: auto;
+}
+
 .inbox-search-wrap {
   position: relative;
-  flex: 1 1 200px;
+  width: 100%;
   display: flex;
   align-items: center;
 }
 
 .inbox-search-icon {
   position: absolute;
-  left: 10px;
+  left: 11px;
   color: var(--navy-500);
   pointer-events: none;
 }
 
 .inbox-search-input {
   width: 100%;
-  padding: 7px 28px 7px 30px;
+  padding: 9px 32px 9px 34px;
   border: 1px solid var(--navy-200);
   border-radius: 8px;
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   background: #ffffff;
   color: var(--navy-900);
 }
@@ -3335,7 +3352,7 @@ p, li, a, code, h1, h2, h3, h4, .sender-name, .subject-title, .mail-body-content
 .inbox-filter-pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 
 .inbox-filter-pill {
@@ -3423,7 +3440,7 @@ p, li, a, code, h1, h2, h3, h4, .sender-name, .subject-title, .mail-body-content
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-bottom: 10px;
+  margin: 12px 16px 10px;
   padding: 8px 12px;
   border-radius: 10px;
   background: #eff6ff;
@@ -3456,8 +3473,8 @@ p, li, a, code, h1, h2, h3, h4, .sender-name, .subject-title, .mail-body-content
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: 10px;
+  margin: 12px 16px;
 }
 
 .mail-view-tabs,
@@ -3465,7 +3482,7 @@ p, li, a, code, h1, h2, h3, h4, .sender-name, .subject-title, .mail-body-content
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .mail-tab-btn,
@@ -3496,6 +3513,7 @@ p, li, a, code, h1, h2, h3, h4, .sender-name, .subject-title, .mail-body-content
 }
 
 .mail-html-sandbox-wrap {
+  margin: 0 16px 16px;
   border: 1px solid var(--navy-200);
   border-radius: 10px;
   overflow: hidden;
@@ -3523,7 +3541,7 @@ p, li, a, code, h1, h2, h3, h4, .sender-name, .subject-title, .mail-body-content
 }
 
 .mail-raw-pre {
-  margin: 0;
+  margin: 0 16px 16px;
   padding: 12px;
   border-radius: 10px;
   background: #0f172a;
@@ -3538,7 +3556,7 @@ p, li, a, code, h1, h2, h3, h4, .sender-name, .subject-title, .mail-body-content
 
 /* Phishing & Email Safety Analyzer Panel */
 .safety-analyzer-panel {
-  margin-bottom: 12px;
+  margin: 0 16px 12px;
   padding: 12px 14px;
   border-radius: 10px;
   border: 1px solid var(--navy-200);
