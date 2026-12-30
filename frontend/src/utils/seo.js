@@ -36,7 +36,7 @@ export function applyPageSeo({
   robots = "index, follow",
   image = DEFAULT_IMAGE,
   schema = null,
-  schemaId = "page-structured-data"
+  schemaId = "structured-data-jsonld"
 }) {
   if (typeof document === "undefined") return () => {};
 
@@ -63,10 +63,16 @@ export function applyPageSeo({
   upsertMeta("name", "twitter:description", description);
   upsertMeta("name", "twitter:image", image);
 
-  // Structured data
-  const existing = document.getElementById(schemaId);
-  if (existing) {
-    existing.remove();
+  // Structured data: remove any prior prerendered or route-specific JSON-LD to prevent duplicates
+  const existingSelectors = [
+    document.getElementById("structured-data-jsonld"),
+    document.getElementById("prerendered-structured-data"),
+    document.getElementById(schemaId)
+  ];
+  for (const node of existingSelectors) {
+    if (node && node.parentNode) {
+      node.parentNode.removeChild(node);
+    }
   }
 
   let scriptEl = null;

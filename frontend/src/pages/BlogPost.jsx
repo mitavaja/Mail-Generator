@@ -41,12 +41,14 @@ export default function BlogPost() {
         description: post.metaDescription || post.summary,
         image: `https://gettempmail.in${post.featuredImage}`,
         author: {
-          "@type": "Organization",
-          name: post.author
+          "@type": "Person",
+          name: post.author,
+          jobTitle: "Backend Developer"
         },
         publisher: {
           "@type": "Organization",
-          name: "GetTempMail",
+          name: "Main Dot",
+          url: "https://gettempmail.in",
           logo: {
             "@type": "ImageObject",
             url: "https://gettempmail.in/favicon.svg"
@@ -139,7 +141,7 @@ export default function BlogPost() {
             <div className="article-author-info">
               <span>By <strong>{post.author}</strong></span>
               <span className="bullet-dot" aria-hidden="true">&bull;</span>
-              <span>Editorial Privacy Guide</span>
+              <span>{post.authorRole || "Backend Developer, Main Dot"}</span>
             </div>
 
             <figure className="blog-featured-figure">
@@ -179,13 +181,51 @@ export default function BlogPost() {
                     </p>
                   );
                 }
+                if (section.type === "code") {
+                  return (
+                    <pre key={index} className="code-snippet-pre blog-code-block">
+                      <code>{section.text}</code>
+                    </pre>
+                  );
+                }
                 return null;
               })}
+
+              {post.screenshotImage && (
+                <figure className="blog-screenshot-figure">
+                  <img
+                    src={post.screenshotImage}
+                    alt={post.screenshotAlt || post.title}
+                    loading="lazy"
+                    className="blog-screenshot-img"
+                  />
+                  {post.screenshotCaption && (
+                    <figcaption className="blog-screenshot-caption">
+                      {post.screenshotCaption}
+                    </figcaption>
+                  )}
+                </figure>
+              )}
 
               {/* Conclusion */}
               <h2 className="article-h2-heading">Conclusion</h2>
               <p className="article-p-paragraph">{post.conclusion}</p>
             </div>
+
+            {post.references && post.references.length > 0 && (
+              <div className="article-references-box">
+                <h3>Verified References &amp; Standards</h3>
+                <ul>
+                  {post.references.map((ref) => (
+                    <li key={ref.url}>
+                      <a href={ref.url} target="_blank" rel="noopener noreferrer">
+                        {ref.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {/* Internal Links Box */}
             {post.internalLinks && post.internalLinks.length > 0 && (
@@ -204,16 +244,17 @@ export default function BlogPost() {
               </div>
             )}
 
-            {/* Editorial Note */}
+            {/* Author Bio */}
             <div className="author-bio-card">
               <div className="author-avatar-circle">
                 <User size={22} aria-hidden="true" />
               </div>
               <div>
-                <h4>{post.author}</h4>
+                <h4>{post.author} &mdash; {post.authorRole || "Backend Developer, Main Dot"}</h4>
                 <p>
-                  Educational privacy &amp; email hygiene articles published on GetTempMail
-                  (gettempmail.in). Prepared for clarity, practical accuracy, and regular review.
+                  Published on GetTempMail (gettempmail.in), operated by Main Dot in Surat, Gujarat,
+                  India. Questions or technical corrections:{" "}
+                  <a href="mailto:support@maindot.tech">support@maindot.tech</a>.
                 </p>
               </div>
             </div>

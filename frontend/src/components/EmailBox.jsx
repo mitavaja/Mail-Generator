@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from "react";
-import { Copy, CheckCircle, RefreshCw, AtSign, ShieldAlert } from "lucide-react";
+import QRCode from "qrcode";
+import { Copy, CheckCircle, RefreshCw, AtSign, ShieldAlert, QrCode, X } from "lucide-react";
 
 export default function EmailBox({ email, generateEmail, isGenerating = false, error = "" }) {
   const [copied, setCopied] = useState(false);
   const [refreshCountdown, setRefreshCountdown] = useState(5);
+  const [showQr, setShowQr] = useState(false);
+  const [qrDataUrl, setQrDataUrl] = useState("");
 
   const handleCopy = async () => {
     if (!email) return;
@@ -37,6 +40,32 @@ export default function EmailBox({ email, generateEmail, isGenerating = false, e
 
     return () => clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    if (!showQr || !email) {
+      return undefined;
+    }
+
+    QRCode.toDataURL(email, {
+      width: 200,
+      margin: 2,
+      color: {
+        dark: "#0f172a",
+        light: "#ffffff"
+      }
+    })
+      .then((url) => {
+        if (active) setQrDataUrl(url);
+      })
+      .catch(() => {
+        if (active) setQrDataUrl("");
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [showQr, email]);
 
   const handleGenerateClick = () => {
     generateEmail();
@@ -85,7 +114,54 @@ export default function EmailBox({ email, generateEmail, isGenerating = false, e
           {copied ? <CheckCircle size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
           <span className="btn-text">{copied ? "Copied!" : "Copy"}</span>
         </button>
+
+        <button
+          type="button"
+          className={`btn-action-qr ${showQr ? "btn-qr-active" : ""}`}
+          onClick={() => setShowQr((prev) => !prev)}
+          disabled={!email}
+          aria-expanded={showQr}
+          title="Show QR code for this email address"
+        >
+          <QrCode size={18} aria-hidden="true" />
+          <span className="btn-text">QR</span>
+        </button>
       </div>
+
+      {showQr && email && (
+        <div className="qr-code-drawer" role="region" aria-label="Email Address QR Code">
+          <div className="qr-code-card">
+            {qrDataUrl ? (
+              <img
+                src={qrDataUrl}
+                alt={`QR code for ${email}`}
+                width={176}
+                height={176}
+                className="qr-code-img"
+              />
+            ) : (
+              <div className="qr-code-loading">Generating QR...</div>
+            )}
+          </div>
+          <div className="qr-code-info">
+            <div className="qr-code-header">
+              <strong>Scan on Mobile</strong>
+              <button
+                type="button"
+                className="qr-close-btn"
+                onClick={() => setShowQr(false)}
+                aria-label="Close QR code"
+              >
+                <X size={16} aria-hidden="true" />
+              </button>
+            </div>
+            <p>
+              Scan this locally generated QR code with your phone camera to copy{" "}
+              <code>{email}</code> without sending your address to any external QR service.
+            </p>
+          </div>
+        </div>
+      )}
 
       {error && (
         <p className="inline-error-banner" role="alert">

@@ -6,7 +6,13 @@ import {
   fetchMaildropMessageDetail,
   extractBodyFromRawData
 } from "../services/maildropService.js";
-import { isPlainString, stripHtmlToText, decodeMimeSubject } from "../utils/sanitize.js";
+import {
+  isPlainString,
+  stripHtmlToText,
+  decodeMimeSubject,
+  sanitizeEmailHtml,
+  buildSynthesizedRawEmail
+} from "../utils/sanitize.js";
 import logger from "../utils/logger.js";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -68,6 +74,7 @@ export const getMessages = async (req, res) => {
     }
 
     const record = auth.record;
+    const deletedSet = new Set(Array.isArray(record.deletedExternalIds) ? record.deletedExternalIds : []);
     let providerUnavailable = false;
 
     if (record.provider === "tempmailio") {
@@ -75,23 +82,37 @@ export const getMessages = async (req, res) => {
         const remoteList = await fetchTempMailIoMessages(email);
         for (const item of remoteList) {
           const extId = String(item.id || "");
-          if (!extId) continue;
+          if (!extId || deletedSet.has(extId)) continue;
 
           const existing = await Message.findOne({ to: email, externalId: extId });
           if (!existing) {
             const safeTextBody =
               (typeof item.body_text === "string" && item.body_text.trim()) ||
               stripHtmlToText(item.body_html || "");
+            const { safeHtml, blockedTrackers } = sanitizeEmailHtml(item.body_html || "");
             const normalizedSubject = resolveNormalizedSubject(item, null);
             const createdAt = item.created_at ? new Date(item.created_at) : new Date();
+            const safeCreatedAt = Number.isNaN(createdAt.getTime()) ? new Date() : createdAt;
+            const fromAddr = String(item.from || "Unknown Sender");
+            const rawSource = buildSynthesizedRawEmail({
+              from: fromAddr,
+              to: email,
+              subject: normalizedSubject,
+              createdAt: safeCreatedAt,
+              body: safeTextBody,
+              htmlBody: item.body_html || ""
+            }).slice(0, 250000);
 
             await Message.create({
               to: email,
-              from: String(item.from || "Unknown Sender"),
+              from: fromAddr,
               subject: normalizedSubject,
               body: safeTextBody,
+              htmlBody: safeHtml,
+              rawSource,
+              blockedTrackers,
               externalId: extId,
-              createdAt: Number.isNaN(createdAt.getTime()) ? new Date() : createdAt
+              createdAt: safeCreatedAt
             });
           } else if (!existing.subject || existing.subject === "(No Subject)") {
             const freshSubject = resolveNormalizedSubject(item, null);
@@ -111,23 +132,42 @@ export const getMessages = async (req, res) => {
         const remoteList = await fetchMaildropInbox(mailbox);
         for (const item of remoteList) {
           const extId = String(item.id || "");
-          if (!extId) continue;
+          if (!extId || deletedSet.has(extId)) continue;
 
           const existing = await Message.findOne({ to: email, externalId: extId });
           if (!existing) {
             const detail = await fetchMaildropMessageDetail(mailbox, extId);
-            const rawBody = detail?.html || extractBodyFromRawData(detail?.data) || "";
+            const rawHtml = detail?.html || "";
+            const rawBody = rawHtml || extractBodyFromRawData(detail?.data) || "";
             const safeTextBody = stripHtmlToText(rawBody);
+            const { safeHtml, blockedTrackers } = sanitizeEmailHtml(rawHtml);
             const normalizedSubject = resolveNormalizedSubject(detail, item);
             const createdAt = detail?.date || item?.date ? new Date(detail?.date || item.date) : new Date();
+            const safeCreatedAt = Number.isNaN(createdAt.getTime()) ? new Date() : createdAt;
+            const fromAddr = String(detail?.headerfrom || item.headerfrom || "Unknown Sender");
+            const rawSource = (
+              typeof detail?.data === "string" && detail.data.trim()
+                ? detail.data
+                : buildSynthesizedRawEmail({
+                    from: fromAddr,
+                    to: email,
+                    subject: normalizedSubject,
+                    createdAt: safeCreatedAt,
+                    body: safeTextBody,
+                    htmlBody: rawHtml
+                  })
+            ).slice(0, 250000);
 
             await Message.create({
               to: email,
-              from: String(detail?.headerfrom || item.headerfrom || "Unknown Sender"),
+              from: fromAddr,
               subject: normalizedSubject,
               body: safeTextBody,
+              htmlBody: safeHtml,
+              rawSource,
+              blockedTrackers,
               externalId: extId,
-              createdAt: Number.isNaN(createdAt.getTime()) ? new Date() : createdAt
+              createdAt: safeCreatedAt
             });
           } else if (!existing.subject || existing.subject === "(No Subject)") {
             const listSubject = resolveNormalizedSubject(null, item);
@@ -147,7 +187,7 @@ export const getMessages = async (req, res) => {
 
     const messages = await Message.find({ to: email })
       .sort({ createdAt: -1 })
-      .select("_id to from subject body createdAt")
+      .select("_id to from subject body htmlBody rawSource blockedTrackers createdAt")
       .lean();
 
     if (providerUnavailable && messages.length === 0) {
@@ -188,9 +228,50 @@ export const deleteMessage = async (req, res) => {
       return res.status(404).json({ error: "Message not found." });
     }
 
+    if (deleted.externalId) {
+      await Email.updateOne(
+        { _id: auth.record._id },
+        { $addToSet: { deletedExternalIds: deleted.externalId } }
+      );
+    }
+
     return res.json({ success: true });
   } catch (err) {
     logger("error", `deleteMessage error: ${err.message}`);
     return res.status(500).json({ error: "Unable to delete message." });
+  }
+};
+
+// Clear all messages owned by the active inbox session
+export const clearInbox = async (req, res) => {
+  try {
+    const email = isPlainString(req.params?.email) ? req.params.email.trim().toLowerCase() : "";
+    const token = isPlainString(req.headers["x-inbox-token"])
+      ? req.headers["x-inbox-token"].trim()
+      : "";
+
+    const auth = await verifyInboxOwnership(email, token);
+    if (!auth.ok) {
+      return res.status(auth.status).json({ error: auth.error });
+    }
+
+    const existingMsgs = await Message.find({ to: email }).select("externalId").lean();
+    const extIds = existingMsgs.map((m) => m.externalId).filter(Boolean);
+    if (extIds.length > 0) {
+      await Email.updateOne(
+        { _id: auth.record._id },
+        { $addToSet: { deletedExternalIds: { $each: extIds } } }
+      );
+    }
+
+    const result = await Message.deleteMany({ to: email });
+
+    return res.json({
+      success: true,
+      deletedCount: result.deletedCount || 0
+    });
+  } catch (err) {
+    logger("error", `clearInbox error: ${err.message}`);
+    return res.status(500).json({ error: "Unable to clear inbox." });
   }
 };

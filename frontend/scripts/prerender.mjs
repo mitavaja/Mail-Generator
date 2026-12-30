@@ -73,7 +73,7 @@ function injectHeadMetadata(template, meta) {
   );
 
   if (meta.schema) {
-    const schemaScript = `    <script id="prerendered-structured-data" type="application/ld+json">${JSON.stringify(
+    const schemaScript = `    <script id="structured-data-jsonld" type="application/ld+json">${JSON.stringify(
       meta.schema
     )}</script>\n  </head>`;
     out = out.replace("</head>", schemaScript);

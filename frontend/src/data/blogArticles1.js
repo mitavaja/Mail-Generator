@@ -1,302 +1,318 @@
 export const blogArticles1 = [
   {
+    id: 1,
     title: "What Is Temporary Email and How Does It Work?",
     slug: "what-is-temporary-email-and-how-does-it-work",
-    author: "GetTempMail Editorial",
-    publishedIso: "2026-12-21",
-    updatedIso: "2026-12-21",
-    date: "December 21, 2026",
-    updatedDate: "December 21, 2026",
     category: "Fundamentals",
-    readTime: "6 min read",
+    date: "December 30, 2026",
+    updatedDate: "December 30, 2026",
+    publishedIso: "2026-12-30",
+    updatedIso: "2026-12-30",
+    author: "Mita Vaja",
+    authorRole: "Backend Developer, Main Dot",
+    readTime: "5 min read",
     featuredImage: "/images/blog/temp-email-architecture.svg",
-    featuredAlt: "Diagram illustrating temporary email generation, MX DNS lookup, SMTP delivery, and 24-hour cleanup",
+    featuredAlt: "Diagram showing temporary email provisioning, DNS MX lookup, SMTP delivery, and 24-hour cleanup",
+    screenshotImage: "/images/blog/screen-workspace.png",
+    screenshotAlt: "GetTempMail workspace showing generated temporary email address, QR code button, and live inbox",
+    screenshotCaption: "GetTempMail workspace: instant address generation, QR code sharing, and 5-second live inbox polling.",
     summary:
-      "A clear, technical walkthrough of disposable email addresses—from DNS MX records and SMTP delivery to live inbox polling and automatic cleanup.",
+      "A behind-the-scenes look at how disposable email addresses are provisioned, how DNS MX records route incoming mail over SMTP, and why session tokens protect your temporary inbox.",
     metaTitle: "What Is Temporary Email and How Does It Work? | GetTempMail",
     metaDescription:
-      "Understand what a temporary email address is, how MX records and SMTP deliver messages to a disposable inbox, and when to use one safely.",
+      "Learn how temporary email works under the hood—from DNS MX records and SMTP delivery to session-token authentication, HTML sanitization, and 24-hour cleanup.",
+    introduction:
+      "When you click onto GetTempMail, a working email address appears in less than a second without a signup form, password, or phone verification. Behind that simple input box is a coordinated chain of DNS Mail Exchanger (MX) routing, SMTP delivery, upstream mailbox APIs, and short-lived database storage.",
+    sections: [
+      { type: "h2", text: "1. Address Provisioning and Session Ownership" },
+      {
+        type: "p",
+        text: "When your browser loads the Home page, it requests GET /api/email/generate. Our Node.js backend provisions a randomized mailbox from our primary receiving provider (Temp-Mail.io) or falls back to a randomized @maildrop.cc address if the primary upstream is unreachable."
+      },
+      {
+        type: "p",
+        text: "At the same time, the server generates a 48-character cryptographic accessToken and stores the pair in MongoDB. Your browser saves this token in localStorage so only your active session can read or delete messages for that address."
+      },
+      { type: "h2", text: "2. How External Websites Deliver Mail (DNS MX + SMTP)" },
+      {
+        type: "p",
+        text: "When you paste your disposable address into a newsletter or trial form, that website's mail server performs a DNS lookup for the domain's MX (Mail Exchanger) records. For example, querying MX records for a receiving domain returns the mail server hostnames authorized to accept incoming SMTP connections on port 25 or 587."
+      },
+      {
+        type: "code",
+        text: "# Example: checking MX records for a receiving domain\ndig +short MX maildrop.cc\n# 10 mail.maildrop.cc."
+      },
+      {
+        type: "p",
+        text: "Unlike traditional email providers that reject unknown recipients, disposable receiving servers accept mail for dynamically provisioned local-parts and store the message body temporarily so it can be retrieved over HTTPS."
+      },
+      { type: "h2", text: "3. Live Polling, Sanitization, and 24-Hour Cleanup" },
+      {
+        type: "p",
+        text: "While your GetTempMail tab is open, the frontend polls GET /api/messages/:email every 5 seconds (pausing automatically when the tab is hidden). Before saving a message, the backend decodes RFC 2047 MIME subjects, extracts plain text, and strips scripts and external tracking pixels from HTML."
+      },
+      {
+        type: "p",
+        text: "Finally, MongoDB TTL indexes and an hourly cleanup job purge stored addresses and messages older than 24 hours. Once purged—or deleted manually via the Clear Inbox button—those records cannot be restored."
+      }
+    ],
+    conclusion:
+      "Temporary email works by combining standard internet mail protocols (DNS MX and SMTP) with short-lived, receive-only storage. Understanding that lifecycle makes it clear why disposable inboxes are ideal for one-time verifications and QA testing, but unsuitable for permanent accounts.",
+    references: [
+      { title: "RFC 5321 — Simple Mail Transfer Protocol (SMTP)", url: "https://datatracker.ietf.org/doc/html/rfc5321" },
+      { title: "RFC 5322 — Internet Message Format", url: "https://datatracker.ietf.org/doc/html/rfc5322" },
+      { title: "RFC 2047 — MIME Encoded-Word Message Header Extensions", url: "https://datatracker.ietf.org/doc/html/rfc2047" }
+    ],
     relatedSlugs: [
       "temporary-email-vs-permanent-email",
       "is-temporary-email-safe-benefits-and-limitations",
-      "when-you-should-and-should-not-use-temporary-email"
-    ],
-    introduction:
-      "Every week, websites ask for an email address before letting you download a checklist, view a demo, or join a community thread. Handing over your primary personal email to every site creates long-term clutter and raises your exposure if one of those sites suffers a data breach. A temporary email solves this by giving you a short-lived inbox for one-off interactions.",
-    sections: [
-      { type: "h2", text: "What Defines a Temporary Email Address?" },
-      {
-        type: "p",
-        text: "A temporary email—also called a disposable or throwaway email—is an active inbox address generated without creating a permanent user account, setting a password, or linking a phone number. Unlike a traditional mailbox designed to archive years of receipts and correspondence, a disposable address is built for short tasks such as receiving a verification link or one-time passcode (OTP)."
-      },
-      { type: "h3", text: "How It Differs from a Fake Address" },
-      {
-        type: "p",
-        text: "Typing a nonexistent address like test@example.invalid fails whenever a website sends a confirmation link. A temporary email is a real, reachable address backed by active DNS mail records so confirmation emails actually arrive."
-      },
-      { type: "h2", text: "How Temporary Email Works Step by Step" },
-      {
-        type: "p",
-        text: "Although the user sees a simple copy button and message list, several standard internet protocols work together behind the scenes."
-      },
-      { type: "h3", text: "1. Address Generation" },
-      {
-        type: "p",
-        text: "When you load GetTempMail, the backend pairs a short randomized identifier with an active receiving domain. No personal profile is created."
-      },
-      { type: "h3", text: "2. DNS MX Lookup and SMTP Delivery" },
-      {
-        type: "p",
-        text: "When an external website sends a confirmation email, its mail server queries the Domain Name System (DNS) for the domain's Mail Exchanger (MX) record and delivers the message over Simple Mail Transfer Protocol (SMTP)."
-      },
-      { type: "h3", text: "3. Live Inbox Sync and Scheduled Expiry" },
-      {
-        type: "p",
-        text: "Your browser checks for newly arrived mail automatically every few seconds (or when you click Refresh). In GetTempMail's database, generated addresses and stored messages are scheduled for automated deletion after 24 hours."
-      },
-      { type: "h2", text: "Practical Example: Testing a Signup Flow" },
-      {
-        type: "p",
-        text: "Suppose a QA engineer needs to verify that a new user onboarding email renders the right activation link. Instead of registering five personal Gmail aliases, the engineer opens the generator, copies the disposable address, completes the signup form, confirms the arrival in the live inbox, and switches to a new address for the next test case."
-      }
+      "understanding-disposable-email-and-data-privacy"
     ],
     internalLinks: [
-      { label: "Try the Temporary Email Generator", to: "/" },
-      { label: "Read How It Works in Detail", to: "/how-it-works" },
-      { label: "Review Our Privacy Policy", to: "/privacy-policy" }
-    ],
-    conclusion:
-      "Temporary email works best when treated as a lightweight buffer for short-lived tasks. By separating single-use verifications from your permanent mailbox, you keep important communications organized while understanding that disposable inboxes are never meant for long-term or confidential accounts."
+      { label: "Read the technical How It Works guide", to: "/how-it-works" },
+      { label: "Explore GetTempMail API Docs", to: "/api-docs" },
+      { label: "Try the Temporary Email Generator", to: "/" }
+    ]
   },
   {
+    id: 2,
     title: "How to Protect Your Personal Email from Spam",
     slug: "how-to-protect-your-personal-email-from-spam",
-    author: "GetTempMail Editorial",
-    publishedIso: "2026-12-21",
-    updatedIso: "2026-12-21",
-    date: "December 21, 2026",
-    updatedDate: "December 21, 2026",
-    category: "Spam Prevention",
-    readTime: "6 min read",
+    category: "Privacy",
+    date: "December 30, 2026",
+    updatedDate: "December 30, 2026",
+    publishedIso: "2026-12-30",
+    updatedIso: "2026-12-30",
+    author: "Mita Vaja",
+    authorRole: "Backend Developer, Main Dot",
+    readTime: "5 min read",
     featuredImage: "/images/blog/spam-shield-inbox.svg",
-    featuredAlt: "Illustration of an email inbox protected from promotional spam and mailing list clutter",
+    featuredAlt: "Illustration of separating low-trust signups from a primary personal email inbox",
+    screenshotImage: "/images/blog/screen-inbox-tools.png",
+    screenshotAlt: "GetTempMail inbox showing search bar, filter pills, and delete controls",
+    screenshotCaption: "Filtering, searching, and clearing one-time verification messages without cluttering your primary inbox.",
     summary:
-      "Practical habits to stop promotional junk before it reaches your main inbox—combining disposable addresses, email aliases, and safe unsubscribe checks.",
+      "Practical, layered strategies to stop promotional spam before it reaches your primary inbox—combining disposable addresses, plus-addressing, and tracker blocking.",
     metaTitle: "How to Protect Your Personal Email from Spam | GetTempMail",
     metaDescription:
-      "Learn practical ways to protect your personal email from spam using compartmentalization, aliases, temporary inboxes, and smart filter rules.",
+      "Learn practical ways to protect your personal email from spam using disposable addresses, email aliases, unsubscribe hygiene, and remote image blocking.",
+    introduction:
+      "Once your primary email address lands on a commercial data broker list, spam filters can only hide the symptoms—your address remains permanently exposed. Preventing spam effectively means controlling where your real address is entered in the first place.",
+    sections: [
+      { type: "h2", text: "1. Use a Three-Tier Email Strategy" },
+      {
+        type: "p",
+        text: "Instead of using one email for everything, split your online life into three tiers: (1) a private primary address reserved strictly for banking, tax portals, healthcare, and family; (2) provider aliases for ongoing shopping or newsletters you actually want; and (3) a disposable address from GetTempMail for one-time downloads, Wi-Fi portals, and unfamiliar trials."
+      },
+      { type: "h2", text: "2. Why Plus-Addressing Alone Is Not Enough" },
+      {
+        type: "p",
+        text: "Many users rely on plus-addressing (for example, name+shopping@gmail.com) to track which site leaked their address. While helpful for filtering, automated scrapers trivially strip everything between '+' and '@' to recover your real mailbox. A separate disposable domain completely hides your real local-part and domain."
+      },
+      { type: "h2", text: "3. Audit Existing Subscriptions Safely" },
+      {
+        type: "p",
+        text: "For legitimate newsletters in your main inbox, use the standard List-Unsubscribe header button provided by your mail client. However, never click 'unsubscribe' links inside obvious phishing or unknown bulk spam—doing so confirms to the spammer that your address is active and monitored."
+      },
+      { type: "h2", text: "4. Disable Automatic Remote Images" },
+      {
+        type: "p",
+        text: "Promotional emails often embed invisible 1x1 tracking pixels. When your mail client loads remote images automatically, it tells the sender your address is actively read, increasing your value on marketing lists. Disable automatic remote image loading in your primary mail settings."
+      }
+    ],
+    conclusion:
+      "The easiest spam to manage is the spam that never receives your real email address. Pairing a disposable inbox for one-off signups with strict alias hygiene keeps your primary inbox quiet and focused.",
+    references: [
+      { title: "FTC — How to Recognize and Avoid Spam and Phishing", url: "https://consumer.ftc.gov/articles/how-recognize-and-avoid-phishing-scams" },
+      { title: "RFC 8058 — Signaling One-Click Functionality for List Email Headers", url: "https://datatracker.ietf.org/doc/html/rfc8058" }
+    ],
     relatedSlugs: [
       "how-to-reduce-unwanted-marketing-emails",
       "common-email-privacy-mistakes-to-avoid",
-      "when-you-should-and-should-not-use-temporary-email"
-    ],
-    introduction:
-      "Once a personal email address lands on third-party marketing lists or scraped databases, spam filters alone rarely solve the problem completely. The most reliable way to protect your main inbox is to limit where that primary address appears in the first place.",
-    sections: [
-      { type: "h2", text: "Why Spam Spreads After a Single Signup" },
-      {
-        type: "p",
-        text: "Many websites bundle newsletter consent into small checkboxes or share partner marketing lists across affiliate networks. Even reputable companies can suffer vendor breaches that expose subscriber lists to bulk senders."
-      },
-      { type: "h2", text: "Four Practical Habits That Keep Your Inbox Clean" },
-      { type: "h3", text: "1. Tier Your Email Usage" },
-      {
-        type: "p",
-        text: "Keep one primary account strictly for banking, work, government portals, and close contacts. Use a secondary alias for regular shopping or newsletters, and reserve a temporary email for one-time downloads or unfamiliar portals."
-      },
-      { type: "h3", text: "2. Use Plus-Addressing or Provider Aliases for Trackable Signups" },
-      {
-        type: "p",
-        text: "When you do need a long-term account on a shopping site, features like yourname+store@domain.com or built-in email aliases let you filter or disable a single sender without changing your core address."
-      },
-      { type: "h3", text: "3. Avoid Replying to Obvious Junk Mail" },
-      {
-        type: "p",
-        text: "Legitimate newsletters honor one-click unsubscribe headers, whereas unsolicited spam operations often use replies or suspicious unsubscribe pages to confirm that an inbox is actively read."
-      },
-      { type: "h2", text: "Practical Example: Downloading a One-Time Guide" },
-      {
-        type: "p",
-        text: "Imagine you want to read a single industry PDF report that gates its download link behind a work-email form. Using a disposable address from GetTempMail lets you receive the PDF link in seconds without subscribing your real inbox to months of automated follow-ups."
-      }
+      "how-disposable-email-helps-protect-online-privacy"
     ],
     internalLinks: [
-      { label: "Generate a Temporary Address", to: "/" },
-      { label: "Guide: Reduce Marketing Emails", to: "/blog/how-to-reduce-unwanted-marketing-emails" },
-      { label: "Read Common Privacy Mistakes", to: "/blog/common-email-privacy-mistakes-to-avoid" }
-    ],
-    conclusion:
-      "Preventing spam is far easier than cleaning up years of accumulated mailing lists. Separating high-trust accounts from casual signups keeps your primary inbox focused on messages that genuinely matter."
+      { label: "Read our Email Privacy Guide", to: "/privacy-guide" },
+      { label: "Open the Disposable Email Generator", to: "/" }
+    ]
   },
   {
-    title: "Temporary Email vs Permanent Email",
+    id: 3,
+    title: "Temporary Email vs Permanent Email: Which Should You Use?",
     slug: "temporary-email-vs-permanent-email",
-    author: "GetTempMail Editorial",
-    publishedIso: "2026-12-21",
-    updatedIso: "2026-12-21",
-    date: "December 21, 2026",
-    updatedDate: "December 21, 2026",
-    category: "Comparisons",
-    readTime: "5 min read",
+    category: "Comparison",
+    date: "December 30, 2026",
+    updatedDate: "December 30, 2026",
+    publishedIso: "2026-12-30",
+    updatedIso: "2026-12-30",
+    author: "Mita Vaja",
+    authorRole: "Backend Developer, Main Dot",
+    readTime: "4 min read",
     featuredImage: "/images/blog/temp-vs-permanent.svg",
-    featuredAlt: "Side-by-side comparison visual contrasting temporary disposable email and permanent credentialed email",
+    featuredAlt: "Side-by-side comparison of temporary disposable email and permanent authenticated email",
+    screenshotImage: "/images/blog/screen-export.png",
+    screenshotAlt: "GetTempMail message view showing .txt and .eml download buttons",
+    screenshotCaption: "Because temporary inboxes expire after 24 hours, GetTempMail lets you export important messages as .txt or .eml files.",
     summary:
-      "An objective comparison between short-lived disposable mailboxes and long-term email accounts across security, recovery, retention, and daily use cases.",
+      "A clear comparison of temporary email and permanent email across authentication, retention, recovery, and ideal use cases so you never get locked out of an important account.",
     metaTitle: "Temporary Email vs Permanent Email: Key Differences | GetTempMail",
     metaDescription:
-      "Compare temporary email and permanent email accounts across lifespan, authentication, password recovery, privacy trade-offs, and ideal use cases.",
+      "Compare temporary email vs permanent email across security, retention, password recovery, and everyday use cases.",
+    introduction:
+      "Temporary email and permanent email are complementary tools, not replacements for each other. Using a permanent address for every throwaway form invites clutter, while using a disposable address for a long-term account risks permanent lockout.",
+    sections: [
+      { type: "h2", text: "1. Authentication and Ownership" },
+      {
+        type: "p",
+        text: "A permanent email account (such as Gmail, Outlook, or Fastmail) is protected by a password, multi-factor authentication (MFA), and recovery options. By contrast, a temporary email on GetTempMail is provisioned without registration and protected only by your browser's short-lived session token."
+      },
+      { type: "h2", text: "2. Retention and Export" },
+      {
+        type: "p",
+        text: "Permanent mailboxes archive years of receipts, contracts, and correspondence. GetTempMail purges addresses and messages after 24 hours. If you receive a software license key or QA test payload you want to keep, use the .txt or .eml download button right away."
+      },
+      { type: "h2", text: "3. Outbound Sending vs Receive-Only" },
+      {
+        type: "p",
+        text: "Permanent accounts let you compose and reply to messages using your verified identity. GetTempMail is strictly receive-only—outbound relaying is disabled to prevent spam and spoofing abuse."
+      },
+      { type: "h2", text: "4. Decision Rule of Thumb" },
+      {
+        type: "p",
+        text: "Ask yourself one question before typing an email address: 'Will I ever need to reset a password or prove ownership of this account next month?' If yes, use a permanent email or dedicated alias. If no, a temporary mailbox is the cleaner choice."
+      }
+    ],
+    conclusion:
+      "Reserve permanent email for accounts tied to your identity, finances, and long-term recovery. Use temporary email for short-lived verifications, gated downloads, and software testing.",
+    references: [
+      { title: "NIST SP 800-63B — Digital Identity Guidelines (Authentication)", url: "https://pages.nist.gov/800-63-3/sp800-63b.html" }
+    ],
     relatedSlugs: [
       "when-you-should-and-should-not-use-temporary-email",
       "is-temporary-email-safe-benefits-and-limitations",
       "what-is-temporary-email-and-how-does-it-work"
     ],
-    introduction:
-      "Temporary email and permanent email are complementary tools, not replacements for each other. Choosing the wrong one for an important registration can lock you out of an account permanently or expose your main inbox to years of unwanted mail.",
-    sections: [
-      { type: "h2", text: "Core Architectural Differences" },
-      { type: "h3", text: "Authentication and Ownership" },
-      {
-        type: "p",
-        text: "A permanent email provider (such as Gmail, Outlook, or Proton Mail) protects your inbox with passwords, multi-factor authentication (MFA), and recovery controls. A temporary email is intentionally unauthenticated—anyone with the exact address string during its active window could query its inbox."
-      },
-      { type: "h3", text: "Retention and Recovery" },
-      {
-        type: "p",
-        text: "Permanent accounts retain years of receipts, tax records, and password-reset links. Temporary mailboxes expire automatically (after 24 hours in GetTempMail's database) and cannot be restored once purged."
-      },
-      { type: "h2", text: "Side-by-Side Decision Checklist" },
-      {
-        type: "p",
-        text: "Choose a permanent email whenever you expect to log back in next month, reset a password, receive invoices, or store sensitive records. Choose a temporary email when you only need a quick verification code, a one-off download link, or a test address for software QA."
-      },
-      { type: "h2", text: "Practical Example: Software Trial vs Paid Subscription" },
-      {
-        type: "p",
-        text: "If you are testing a free browser utility for five minutes to see its interface, a temporary address prevents follow-up drip campaigns. If you decide to upgrade to a paid plan with billing receipts and team access, register with your permanent email (or a dedicated alias attached to it) so you never lose billing or recovery access."
-      }
-    ],
     internalLinks: [
-      { label: "See Full Comparison on Home Page", to: "/#temp-vs-permanent" },
-      { label: "When to Use Temporary Email", to: "/blog/when-you-should-and-should-not-use-temporary-email" },
-      { label: "Read Our Disclaimer", to: "/disclaimer" }
-    ],
-    conclusion:
-      "Treat permanent email as your long-term digital vault and temporary email as a short-term utility. Matching the tool to the lifespan and sensitivity of the account prevents both inbox clutter and accidental lockouts."
+      { label: "See Common Use Cases", to: "/use-cases" },
+      { label: "Read our Frequently Asked Questions", to: "/faq" }
+    ]
   },
   {
-    title: "Is Temporary Email Safe? Benefits and Limitations",
+    id: 4,
+    title: "Is Temporary Email Safe? Benefits and Real Limitations",
     slug: "is-temporary-email-safe-benefits-and-limitations",
-    author: "GetTempMail Editorial",
-    publishedIso: "2026-12-21",
-    updatedIso: "2026-12-21",
-    date: "December 21, 2026",
-    updatedDate: "December 21, 2026",
-    category: "Safety & Security",
-    readTime: "6 min read",
+    category: "Security",
+    date: "December 30, 2026",
+    updatedDate: "December 30, 2026",
+    publishedIso: "2026-12-30",
+    updatedIso: "2026-12-30",
+    author: "Mita Vaja",
+    authorRole: "Backend Developer, Main Dot",
+    readTime: "5 min read",
     featuredImage: "/images/blog/safety-balance.svg",
-    featuredAlt: "Illustration balancing the privacy benefits and practical security limitations of temporary email",
+    featuredAlt: "Illustration balancing privacy benefits of temporary email with security limitations",
+    screenshotImage: "/images/blog/screen-safe-html.png",
+    screenshotAlt: "GetTempMail Safe HTML view showing sandboxed rendering and blocked tracking resources",
+    screenshotCaption: "GetTempMail's Safe HTML viewer blocks external tracking pixels and scripts inside an isolated iframe sandbox.",
     summary:
-      "An honest assessment of what temporary email protects you against—and the real security limitations you must keep in mind.",
+      "An honest security assessment of disposable email: how HTML sanitization and tracker blocking protect you, and why temporary inboxes must never hold confidential data.",
     metaTitle: "Is Temporary Email Safe? Benefits and Limitations | GetTempMail",
     metaDescription:
-      "Learn when temporary email is safe to use, how it limits spam and breach exposure, and why unauthenticated inboxes must not receive sensitive data.",
+      "Understand the real safety benefits and limitations of temporary email, including HTML sanitization, tracker blocking, and unauthenticated mailbox risks.",
+    introduction:
+      "Is temporary email safe? The honest answer depends on what you are protecting against. For shielding your primary inbox from spam and tracking pixels, it is very effective. For receiving confidential documents or securing high-value accounts, it is the wrong tool.",
+    sections: [
+      { type: "h2", text: "1. What Temporary Email Protects You From" },
+      {
+        type: "p",
+        text: "First, it prevents your real email address from being stored in third-party marketing databases that may later be sold or breached. Second, GetTempMail sanitizes incoming HTML on the server and renders it in a sandboxed iframe with scripts disabled and remote tracking images neutralized—preventing silent IP and open-time tracking."
+      },
+      { type: "h2", text: "2. Built-In Phishing & Link Inspection" },
+      {
+        type: "p",
+        text: "Every message in GetTempMail is also checked locally by our Phishing & Email Safety Analyzer, which flags sender display-name spoofing, deceptive anchor links, raw IP URLs, and urgency lures before you click anything."
+      },
+      { type: "h2", text: "3. Real Limitations You Must Respect" },
+      {
+        type: "p",
+        text: "Disposable mailboxes are unauthenticated at the upstream mail-server level and are not end-to-end encrypted. Anyone who knows or guesses a public upstream mailbox address could potentially view mail routed to it. In addition, standard SMTP transport between external mail servers is not confidential storage."
+      },
+      { type: "h2", text: "4. Domain Blocklists" },
+      {
+        type: "p",
+        text: "Many banks, social networks, and SaaS platforms block known disposable domains to prevent automated abuse. That is another reason to use temporary email only for non-critical signups and QA testing."
+      }
+    ],
+    conclusion:
+      "Temporary email is safe when used within its intended boundary: short-lived, non-sensitive tasks. Combine it with HTML tracker blocking and never trust it with financial, legal, or private personal data.",
+    references: [
+      { title: "OWASP — Cross-Site Scripting (XSS) Prevention Cheat Sheet", url: "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html" },
+      { title: "MDN — HTML iframe sandbox attribute", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/iframe#sandbox" }
+    ],
     relatedSlugs: [
-      "when-you-should-and-should-not-use-temporary-email",
       "how-to-identify-phishing-emails",
+      "when-you-should-and-should-not-use-temporary-email",
       "understanding-disposable-email-and-data-privacy"
     ],
-    introduction:
-      "Many websites market disposable email as a magic shield for total online anonymity. In reality, temporary email offers clear, practical safety benefits for low-risk tasks alongside specific limitations that every user should understand.",
-    sections: [
-      { type: "h2", text: "Where Temporary Email Improves Your Safety" },
-      { type: "h3", text: "Containing Third-Party Data Breaches" },
-      {
-        type: "p",
-        text: "When a small forum or promotional site is breached, attackers frequently test leaked email-and-password pairs against major banking and shopping portals. Using a unique disposable address (and a unique password) ensures your primary email is absent from that leak."
-      },
-      { type: "h3", text: "Avoiding Persistent Cross-Site Identifiers" },
-      {
-        type: "p",
-        text: "Because your primary email often acts as a shared identifier across newsletters and ad networks, switching to a throwaway address for minor signups limits how easily unrelated services can correlate your contact details."
-      },
-      { type: "h2", text: "Real Security Limitations to Understand" },
-      { type: "h3", text: "1. Unauthenticated Inbox Access" },
-      {
-        type: "p",
-        text: "Disposable inboxes do not use user passwords or MFA. Never receive confidential documents, financial alerts, or private personal messages in a temporary mailbox."
-      },
-      { type: "h3", text: "2. Does Not Hide Your IP Address or Browser Fingerprint" },
-      {
-        type: "p",
-        text: "A temporary email only separates your email identifier. Websites and ad networks still see your browser connection details unless you manage network privacy separately."
-      },
-      { type: "h2", text: "Practical Example: Checking a Suspicious Newsletter" },
-      {
-        type: "p",
-        text: "If you want to inspect a newsletter from an unfamiliar blog without risking your main address, a temporary inbox is ideal—just remember not to click unverified links or download unexpected attachments inside the message."
-      }
-    ],
     internalLinks: [
-      { label: "Read Our Security Limitations", to: "/#limitations" },
-      { label: "How to Identify Phishing Emails", to: "/blog/how-to-identify-phishing-emails" },
-      { label: "Review Frequently Asked Questions", to: "/faq" }
-    ],
-    conclusion:
-      "Temporary email is safe when used within its intended boundary: short-lived, non-confidential signups and testing. Honest awareness of its limits protects you far better than overstated anonymity claims."
+      { label: "Read the Email Security Guide", to: "/email-security-guide" },
+      { label: "Read our Disclaimer", to: "/disclaimer" }
+    ]
   },
   {
+    id: 5,
     title: "How Disposable Email Helps Protect Online Privacy",
     slug: "how-disposable-email-helps-protect-online-privacy",
-    author: "GetTempMail Editorial",
-    publishedIso: "2026-12-21",
-    updatedIso: "2026-12-21",
-    date: "December 21, 2026",
-    updatedDate: "December 21, 2026",
     category: "Privacy",
-    readTime: "6 min read",
+    date: "December 30, 2026",
+    updatedDate: "December 30, 2026",
+    publishedIso: "2026-12-30",
+    updatedIso: "2026-12-30",
+    author: "Mita Vaja",
+    authorRole: "Backend Developer, Main Dot",
+    readTime: "5 min read",
     featuredImage: "/images/blog/privacy-compartment.svg",
-    featuredAlt: "Illustration showing digital privacy compartmentalization with disposable email buffers",
+    featuredAlt: "Diagram of identity compartmentalization using disposable email addresses",
+    screenshotImage: "/images/blog/screen-qr.png",
+    screenshotAlt: "GetTempMail locally generated QR code drawer for transferring a disposable address to mobile",
+    screenshotCaption: "GetTempMail generates QR codes locally in your browser so your disposable address is never sent to external QR APIs.",
     summary:
-      "How separating your real email identifier from everyday web forms reduces data-broker matching, open-rate tracking, and unnecessary exposure.",
+      "How separating your primary email from everyday web forms limits cross-site identity correlation, reduces data-broker exposure, and blocks pixel tracking.",
     metaTitle: "How Disposable Email Helps Protect Online Privacy | GetTempMail",
     metaDescription:
-      "Discover how disposable email supports privacy compartmentalization, reduces marketing profile matching, and shields your personal inbox.",
-    relatedSlugs: [
-      "understanding-disposable-email-and-data-privacy",
-      "common-email-privacy-mistakes-to-avoid",
-      "how-to-protect-your-personal-email-from-spam"
-    ],
+      "Discover how disposable email supports online privacy through identity compartmentalization, breach containment, and local tracker blocking.",
     introduction:
-      "Online privacy rarely depends on a single tool—it comes from reducing unnecessary data sharing wherever possible. Your email address is one of the most persistent identifiers you hand out online, making it a frequent anchor for marketing databases and audience matching.",
+      "Your primary email address functions as a universal cross-site identifier. Marketing platforms, analytics tools, and data brokers frequently hash and match email addresses across websites to link your browsing activity into a single profile.",
     sections: [
-      { type: "h2", text: "Why Email Addresses Act as Cross-Site Anchors" },
+      { type: "h2", text: "1. Breaking Cross-Site Email Correlation" },
       {
         type: "p",
-        text: "Unlike browser cookies that can be cleared or blocked, an email address stays unchanged for years. When multiple services collect the same address, hashed or unhashed customer lists can be matched across marketing platforms and data brokers."
+        text: "When you enter the same personal email into dozens of unrelated websites, ad-tech and CRM platforms can match those records—even if you use different passwords. Using a fresh disposable address for one-off signups breaks that shared identifier."
       },
-      { type: "h2", text: "Compartmentalization in Practice" },
-      { type: "h3", text: "Breaking the Link for Casual Interactions" },
+      { type: "h2", text: "2. Containing Third-Party Data Breaches" },
       {
         type: "p",
-        text: "When a one-time poll, guest Wi-Fi captive portal, or free template download receives a fresh disposable address instead of your real inbox, that interaction cannot easily be tied back to your long-term identity."
+        text: "Smaller forums, giveaway pages, and promotional microsites rarely invest heavily in security. If a site you visited once for a PDF template is breached two years later, a disposable address ensures your primary email is not in the leaked table."
       },
-      { type: "h3", text: "Reducing Tracking Pixel Noise" },
+      { type: "h2", text: "3. Privacy-First QR Transfer" },
       {
         type: "p",
-        text: "Promotional senders embed remote 1x1 images to log when messages are opened. Because disposable addresses are abandoned after the immediate verification step, follow-up tracking emails go unread and expire."
-      },
-      { type: "h2", text: "Practical Example: Cafe Wi-Fi and Event Registration" },
-      {
-        type: "p",
-        text: "At airports, cafes, or local conferences, captive portals often ask for an email address before granting internet access. Supplying a temporary address satisfies the form without handing your primary contact address to local retail mailing lists."
+        text: "If you need to type a temporary address onto a mobile app or guest Wi-Fi screen, GetTempMail renders a QR code directly inside your browser using client-side canvas/data URLs. Unlike tools that call external QR image APIs, your address never leaves your device to a third-party image server."
       }
     ],
-    internalLinks: [
-      { label: "Read Our Privacy Guide", to: "/privacy-guide" },
-      { label: "Disposable Email & Data Privacy", to: "/blog/understanding-disposable-email-and-data-privacy" },
-      { label: "Open GetTempMail Generator", to: "/" }
-    ],
     conclusion:
-      "Disposable email is an accessible first step toward privacy compartmentalization. Paired with thoughtful browser settings and strong account credentials, it keeps everyday browsing from leaving permanent trails on your main inbox."
+      "Disposable email is not a cloaking device on its own, but as part of a compartmentalized privacy habit, it significantly shrinks your digital footprint across low-trust websites.",
+    references: [
+      { title: "EFF — Surveillance Self-Defense: Protecting Your Privacy Online", url: "https://ssd.eff.org/" }
+    ],
+    relatedSlugs: [
+      "common-email-privacy-mistakes-to-avoid",
+      "how-to-protect-your-personal-email-from-spam",
+      "understanding-disposable-email-and-data-privacy"
+    ],
+    internalLinks: [
+      { label: "Explore Platform Features", to: "/features" },
+      { label: "Read the Email Privacy Guide", to: "/privacy-guide" }
+    ]
   }
 ];

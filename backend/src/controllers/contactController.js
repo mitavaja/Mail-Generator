@@ -98,7 +98,7 @@ ${message}
       success: true,
       saved: true,
       deliveredByEmail: false,
-      message: "Your inquiry was saved in our database, but email forwarding failed because Gmail SMTP credentials require owner configuration."
+      message: "Your inquiry has been saved. For urgent requests, you can also reach us at support@maindot.tech."
     });
   } catch (err) {
     logger("error", `Contact handler error: ${err.message}`);

@@ -27,9 +27,13 @@ export default function Footer() {
             email habits online.
           </p>
           <div className="footer-support-row">
-            Need help?{" "}
+            Operated by <strong>Main Dot</strong> (Surat, Gujarat, India) &bull; Support:{" "}
+            <a href="mailto:support@maindot.tech" className="footer-support-link">
+              support@maindot.tech
+            </a>{" "}
+            &bull;{" "}
             <Link to="/contact" className="footer-support-link">
-              Contact us via the Contact Form
+              Contact Form
             </Link>
           </div>
         </div>

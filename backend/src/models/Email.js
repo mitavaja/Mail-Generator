@@ -19,6 +19,10 @@ const emailSchema = new mongoose.Schema({
     type: String,
     default: ""
   },
+  deletedExternalIds: {
+    type: [String],
+    default: []
+  },
   createdAt: {
     type: Date,
     default: Date.now,

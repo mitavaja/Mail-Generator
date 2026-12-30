@@ -105,8 +105,16 @@ export function getRouteMetadata(url) {
           headline: post.title,
           description: post.metaDescription || post.summary,
           image: `${SITE_URL}${post.featuredImage}`,
-          author: { "@type": "Organization", name: post.author },
-          publisher: { "@type": "Organization", name: "GetTempMail" },
+          author: {
+            "@type": "Person",
+            name: post.author,
+            jobTitle: "Backend Developer"
+          },
+          publisher: {
+            "@type": "Organization",
+            name: "Main Dot",
+            url: SITE_URL
+          },
           datePublished: post.publishedIso,
           dateModified: post.updatedIso,
           mainEntityOfPage: `${SITE_URL}/blog/${post.slug}`

@@ -1,295 +1,290 @@
 export const blogArticles2 = [
   {
+    id: 6,
     title: "Common Email Privacy Mistakes to Avoid",
     slug: "common-email-privacy-mistakes-to-avoid",
-    author: "GetTempMail Editorial",
-    publishedIso: "2026-12-21",
-    updatedIso: "2026-12-21",
-    date: "December 21, 2026",
-    updatedDate: "December 21, 2026",
-    category: "Privacy",
-    readTime: "6 min read",
+    category: "Best Practices",
+    date: "December 30, 2026",
+    updatedDate: "December 30, 2026",
+    publishedIso: "2026-12-30",
+    updatedIso: "2026-12-30",
+    author: "Mita Vaja",
+    authorRole: "Backend Developer, Main Dot",
+    readTime: "5 min read",
     featuredImage: "/images/blog/privacy-mistakes.svg",
-    featuredAlt: "Checklist illustration highlighting common email privacy mistakes such as password reuse and auto-loading images",
+    featuredAlt: "Checklist illustration highlighting common email privacy mistakes to avoid",
     summary:
-      "Five everyday habits—from auto-loading remote images to using temporary inboxes for recovery accounts—that quietly undermine your email security.",
+      "Five everyday email habits that quietly expose your primary inbox—from reusing passwords on throwaway signups to loading remote images automatically.",
     metaTitle: "Common Email Privacy Mistakes to Avoid | GetTempMail",
     metaDescription:
-      "Avoid five common email privacy mistakes including password reuse, remote tracking pixels, weak MFA, and misusing disposable mailboxes.",
-    relatedSlugs: [
-      "how-to-identify-phishing-emails",
-      "how-to-protect-your-personal-email-from-spam",
-      "when-you-should-and-should-not-use-temporary-email"
-    ],
+      "Avoid the most common email privacy mistakes: password reuse, auto-loading tracking pixels, posting raw emails publicly, and ignoring MFA.",
     introduction:
-      "Even security-conscious internet users sometimes overlook small email habits that expose personal accounts. Identifying these common mistakes helps close gaps without adding friction to your daily routine.",
+      "Even security-conscious users often undermine their email privacy through small, repetitive habits. Recognizing these common mistakes takes minutes and prevents years of unwanted spam and account takeover risk.",
     sections: [
-      { type: "h2", text: "1. Reusing Your Primary Email and Password Together" },
+      { type: "h2", text: "1. Reusing Passwords on Low-Trust Signups" },
       {
         type: "p",
-        text: "Your email address is public enough to act as a username across dozens of sites. When someone reuses a password across an unimportant forum and a banking portal, a breach on the forum gives attackers automated login access elsewhere."
+        text: "Using a temporary email does not protect you if you pair it with the same password you use on your bank or primary Gmail account. Automated credential-stuffing bots test leaked passwords across major sites within hours of a breach."
       },
-      { type: "h2", text: "2. Leaving Automatic Image Loading Enabled" },
+      { type: "h2", text: "2. Leaving Remote Image Auto-Load Enabled" },
       {
         type: "p",
-        text: "Many desktop and mobile email clients load remote images by default. Hidden 1x1 pixels inside marketing messages immediately report when and roughly where an email was opened."
+        text: "Many mail apps load external images by default. Every hidden 1x1 tracking pixel fires an HTTP request to the sender's server, revealing when you opened the message and your approximate IP location."
       },
-      { type: "h2", text: "3. Using Temporary Email for Long-Term Recovery" },
+      { type: "h2", text: "3. Using a Disposable Address for Recovery Accounts" },
       {
         type: "p",
-        text: "Registering a social profile, cloud drive, or paid subscription with a disposable address is a recipe for lockout. Once the temporary inbox expires, password resets and security alerts are unreachable."
+        text: "Registering a domain, cloud account, or shopping order with a 24-hour disposable mailbox guarantees you will lose access to future password resets and warranty receipts."
       },
-      { type: "h2", text: "4. Posting Your Personal Email on Public Pages" },
+      { type: "h2", text: "4. Posting Your Primary Address in Plain Text Online" },
       {
         type: "p",
-        text: "Writing your personal address plainly in public comments, GitHub issues, or forum bios invites automated scraper bots to harvest it for spam and phishing lists."
-      },
-      { type: "h2", text: "Practical Example: Fixing Client Settings in Two Minutes" },
-      {
-        type: "p",
-        text: "Open your primary email app settings, switch remote images to 'Ask before displaying', turn on app-based two-factor authentication, and move casual signups to a temporary email or dedicated alias."
+        text: "Leaving your personal email in public forum signatures, GitHub commits, or comment sections invites automated harvesting bots that continuously scrape the web for mailto: links."
       }
-    ],
-    internalLinks: [
-      { label: "Email Security Guide", to: "/email-security-guide" },
-      { label: "How to Identify Phishing Emails", to: "/blog/how-to-identify-phishing-emails" },
-      { label: "When to Use Temporary Email", to: "/blog/when-you-should-and-should-not-use-temporary-email" }
     ],
     conclusion:
-      "Most email privacy improvements come down to simple defaults: unique passwords, blocked remote images, active MFA, and reserving temporary addresses strictly for short-term tasks."
+      "Fixing these four habits—unique passwords, blocked remote images, proper account separation, and keeping your primary address off public pages—delivers an immediate boost in inbox security.",
+    references: [
+      { title: "CISA — Protecting Your Privacy and Personal Data", url: "https://www.cisa.gov/secure-our-world" }
+    ],
+    relatedSlugs: [
+      "how-to-protect-your-personal-email-from-spam",
+      "how-to-identify-phishing-emails",
+      "when-you-should-and-should-not-use-temporary-email"
+    ],
+    internalLinks: [
+      { label: "Read the Email Privacy Guide", to: "/privacy-guide" },
+      { label: "Open the Email Generator", to: "/" }
+    ]
   },
   {
-    title: "How to Identify Phishing Emails",
+    id: 7,
+    title: "How to Identify Phishing Emails: A Practical Checklist",
     slug: "how-to-identify-phishing-emails",
-    author: "GetTempMail Editorial",
-    publishedIso: "2026-12-21",
-    updatedIso: "2026-12-21",
-    date: "December 21, 2026",
-    updatedDate: "December 21, 2026",
     category: "Security",
-    readTime: "7 min read",
+    date: "December 30, 2026",
+    updatedDate: "December 30, 2026",
+    publishedIso: "2026-12-30",
+    updatedIso: "2026-12-30",
+    author: "Mita Vaja",
+    authorRole: "Backend Developer, Main Dot",
+    readTime: "6 min read",
     featuredImage: "/images/blog/phishing-detection.svg",
-    featuredAlt: "Illustration showing inspection of sender domain, urgent lures, and destination links to detect phishing emails",
+    featuredAlt: "Illustration of phishing inspection: checking sender domain, link mismatch, and urgency cues",
+    screenshotImage: "/images/blog/screen-phishing-analyzer.png",
+    screenshotAlt: "GetTempMail Phishing & Email Safety Analyzer showing risk score and link domain breakdown",
+    screenshotCaption: "GetTempMail's Phishing & Email Safety Analyzer highlights sender mismatches, deceptive links, and urgency lures.",
     summary:
-      "A practical inspection framework for spotting spoofed sender domains, urgent social engineering lures, and deceptive links before you click.",
+      "Learn how to spot phishing emails with real examples of display-name spoofing, deceptive HTML links, punycode domains, and how GetTempMail's Safety Analyzer flags them.",
     metaTitle: "How to Identify Phishing Emails: Practical Checklist | GetTempMail",
     metaDescription:
-      "Learn how to spot phishing emails by checking sender domains, hovering over destination URLs, recognizing urgency tactics, and avoiding malicious attachments.",
-    relatedSlugs: [
-      "common-email-privacy-mistakes-to-avoid",
-      "is-temporary-email-safe-benefits-and-limitations",
-      "understanding-disposable-email-and-data-privacy"
-    ],
+      "Spot phishing emails using a practical checklist: inspect sender domains, detect mismatched HTML links, watch for punycode/IP URLs, and verify urgent alerts independently.",
     introduction:
-      "Phishing remains one of the most common ways attackers steal login credentials and spread malware. Modern phishing templates rarely contain obvious spelling mistakes anymore—so knowing what technical clues to check is essential.",
+      "Modern phishing emails rarely contain obvious spelling errors. Attackers copy brand templates pixel-for-pixel and rely on urgency and subtle technical tricks to deceive recipients into entering credentials on lookalike domains.",
     sections: [
-      { type: "h2", text: "1. Look Past the Display Name to the Real Domain" },
+      { type: "h2", text: "1. Display-Name Spoofing vs Actual Sender Domain" },
       {
         type: "p",
-        text: "Anyone can set a display name like 'Account Security Team'. Always expand the sender header and inspect the exact domain after the '@' symbol. Look closely for lookalike characters such as 'paypa1' or extra hyphens."
+        text: "An email header can display any friendly name before the angle brackets. A classic phishing header looks like 'PayPal Security <alerts@billing-verify-99.xyz>'. Always inspect the domain after the '@' symbol."
       },
-      { type: "h2", text: "2. Watch for Manufactured Urgency" },
+      { type: "h2", text: "2. Deceptive HTML Anchor Links" },
       {
         type: "p",
-        text: "Messages warning that your account will be closed in two hours, an invoice is overdue, or a package cannot be delivered are designed to make you react before verifying."
+        text: "In HTML emails, the visible link text does not have to match the actual destination URL. Attackers write a trusted URL as the text while pointing the href attribute elsewhere:"
       },
-      { type: "h2", text: "3. Inspect Links Without Clicking" },
       {
-        type: "p",
-        text: "Hover over buttons or hyperlinks to preview the actual destination URL. Even better: open a new browser tab and type the official service address yourself instead of following a link inside an unexpected alert."
+        type: "code",
+        text: '<!-- Deceptive link example -->\n<a href="http://198.51.100.42/login">https://accounts.google.com/security</a>'
       },
-      { type: "h2", text: "4. Be Skeptical of Unexpected Attachments" },
       {
         type: "p",
-        text: "Unexpected .zip, .html, .iso, or macro-enabled Office attachments claiming to be scanned invoices or legal notices are frequent malware delivery vehicles."
+        text: "GetTempMail's Phishing & Email Safety Analyzer automatically compares anchor text against href targets, flags raw IP URLs, detects punycode (xn--) lookalikes, and warns on URL shorteners."
       },
-      { type: "h2", text: "Practical Example: Verifying a Bank Alert" },
+      { type: "h2", text: "3. Artificial Urgency and Credential Prompts" },
       {
         type: "p",
-        text: "If you receive an email saying your card was locked, do not tap the 'Verify Now' button inside the message. Open your banking app or navigate directly to your bank's bookmarked homepage to check for real notifications."
+        text: "Phrases like 'your account will be suspended within 24 hours' or 'confirm your banking details immediately' are designed to bypass critical thinking. Never log in through a link in an unexpected warning—open a fresh tab and type the official domain yourself."
       }
+    ],
+    conclusion:
+      "Slowing down to verify the real sender domain, inspecting link destinations, and navigating independently to official websites defeats the vast majority of phishing attempts.",
+    references: [
+      { title: "CISA — Phishing Guidance: Recognizing and Reporting Phishing", url: "https://www.cisa.gov/news-events/news/avoiding-social-engineering-and-phishing-attacks" },
+      { title: "RFC 7489 — DMARC (Domain-based Message Authentication)", url: "https://datatracker.ietf.org/doc/html/rfc7489" }
+    ],
+    relatedSlugs: [
+      "is-temporary-email-safe-benefits-and-limitations",
+      "common-email-privacy-mistakes-to-avoid",
+      "understanding-disposable-email-and-data-privacy"
     ],
     internalLinks: [
       { label: "Read the Email Security Guide", to: "/email-security-guide" },
-      { label: "Common Email Privacy Mistakes", to: "/blog/common-email-privacy-mistakes-to-avoid" },
-      { label: "Visit FAQ Center", to: "/faq" }
-    ],
-    conclusion:
-      "Slowing down for ten seconds to verify the sender domain and navigate independently neutralizes the vast majority of phishing attempts."
+      { label: "Try the Phishing Analyzer in Inbox", to: "/" }
+    ]
   },
   {
+    id: 8,
     title: "When You Should and Should Not Use Temporary Email",
     slug: "when-you-should-and-should-not-use-temporary-email",
-    author: "GetTempMail Editorial",
-    publishedIso: "2026-12-21",
-    updatedIso: "2026-12-21",
-    date: "December 21, 2026",
-    updatedDate: "December 21, 2026",
-    category: "Best Practices",
-    readTime: "6 min read",
+    category: "Guides",
+    date: "December 30, 2026",
+    updatedDate: "December 30, 2026",
+    publishedIso: "2026-12-30",
+    updatedIso: "2026-12-30",
+    author: "Mita Vaja",
+    authorRole: "Backend Developer, Main Dot",
+    readTime: "4 min read",
     featuredImage: "/images/blog/when-to-use-temp-mail.svg",
-    featuredAlt: "Decision matrix showing approved short-term uses and off-limits sensitive uses for temporary email",
+    featuredAlt: "Decision matrix showing appropriate and inappropriate uses for temporary email",
     summary:
-      "Clear guidelines separating ideal disposable email scenarios—like QA testing and gated downloads—from accounts that require permanent security.",
+      "A clear decision guide covering the best scenarios for disposable email—and the critical accounts where you must always use a permanent mailbox.",
     metaTitle: "When You Should and Should Not Use Temporary Email | GetTempMail",
     metaDescription:
-      "Know exactly when to use temporary email (trials, QA testing, PDFs) and when to strictly avoid it (banking, healthcare, government, and primary accounts).",
+      "Know when temporary email is ideal (QA testing, one-time downloads, Wi-Fi portals) and when to avoid it (banking, healthcare, long-term recovery).",
+    introduction:
+      "Disposable email is most useful when you know exactly where it fits. Using it for the right tasks saves hours of inbox cleanup; using it for the wrong accounts can lock you out permanently.",
+    sections: [
+      { type: "h2", text: "When Temporary Email Is Ideal" },
+      {
+        type: "p",
+        text: "Use GetTempMail for one-time PDF or template downloads, public Wi-Fi captive portals, short-term SaaS trial evaluations, and automated QA testing of signup and OTP verification flows."
+      },
+      { type: "h2", text: "When You Must Use a Permanent Email" },
+      {
+        type: "p",
+        text: "Never use a temporary address for banking, payment processors, tax or government portals, healthcare records, domain registrars, or primary social accounts. Because temporary mailboxes expire after 24 hours and have no password recovery, you will lose access to future security alerts and resets."
+      },
+      { type: "h2", text: "Transitioning From Trial to Long-Term Use" },
+      {
+        type: "p",
+        text: "If you evaluate a software tool using a temporary address and decide to adopt it long term, update your account email in the app's settings to a permanent address (or dedicated alias) before your 24-hour mailbox expires."
+      }
+    ],
+    conclusion:
+      "Match the lifespan of the email address to the lifespan of the account. Short-lived tasks belong in a disposable inbox; long-term commitments belong in a secured permanent mailbox.",
+    references: [
+      { title: "NCSC — Email Security and Account Protection Guidance", url: "https://www.ncsc.gov.uk/collection/top-tips-for-staying-secure-online" }
+    ],
     relatedSlugs: [
       "temporary-email-vs-permanent-email",
       "is-temporary-email-safe-benefits-and-limitations",
-      "what-is-temporary-email-and-how-does-it-work"
-    ],
-    introduction:
-      "Knowing when NOT to use a disposable inbox is just as important as knowing when it helps. A clear boundary prevents lost accounts, missed receipts, and accidental exposure of sensitive mail.",
-    sections: [
-      { type: "h2", text: "When Temporary Email Makes Sense" },
-      { type: "h3", text: "One-Time Downloads and Resource Gates" },
-      {
-        type: "p",
-        text: "When a blog or vendor requires email confirmation purely to deliver a PDF, coupon code, or sample template you only need once."
-      },
-      { type: "h3", text: "Software QA, Staging, and Developer Workflows" },
-      {
-        type: "p",
-        text: "When developers test registration forms, email templates, or OTP delivery across multiple fresh accounts without cluttering team inboxes."
-      },
-      { type: "h3", text: "Short-Term Product Trials and Public Wi-Fi" },
-      {
-        type: "p",
-        text: "When evaluating an unfamiliar web tool for a few minutes or completing a guest Wi-Fi check-in form."
-      },
-      { type: "h2", text: "When You Should Never Use Temporary Email" },
-      { type: "h3", text: "Financial, Legal, Medical, and Government Portals" },
-      {
-        type: "p",
-        text: "Banks, tax portals, healthcare providers, and insurance accounts send confidential alerts and require reliable multi-year access."
-      },
-      { type: "h3", text: "Accounts You Plan to Keep or Recover" },
-      {
-        type: "p",
-        text: "Primary social media, cloud storage, domain registrars, and paid software licenses depend on permanent email recovery if you forget a password or change devices."
-      },
-      { type: "h2", text: "Practical Example: Deciding Before You Type" },
-      {
-        type: "p",
-        text: "Before entering an address on any form, ask one question: 'Will I care if I lose access to this mailbox tomorrow?' If the answer is yes, use your permanent email."
-      }
+      "how-to-protect-your-personal-email-from-spam"
     ],
     internalLinks: [
-      { label: "Try Temporary Email Tool", to: "/" },
-      { label: "Temporary vs Permanent Email", to: "/blog/temporary-email-vs-permanent-email" },
-      { label: "Read Our Disclaimer", to: "/disclaimer" }
-    ],
-    conclusion:
-      "A simple rule of thumb keeps you safe: use temporary email only for non-sensitive tasks you do not need to revisit after the current session."
+      { label: "Explore Common Use Cases", to: "/use-cases" },
+      { label: "Read the FAQ", to: "/faq" }
+    ]
   },
   {
+    id: 9,
     title: "How to Reduce Unwanted Marketing Emails",
     slug: "how-to-reduce-unwanted-marketing-emails",
-    author: "GetTempMail Editorial",
-    publishedIso: "2026-12-21",
-    updatedIso: "2026-12-21",
-    date: "December 21, 2026",
-    updatedDate: "December 21, 2026",
-    category: "Inbox Hygiene",
-    readTime: "6 min read",
+    category: "Productivity",
+    date: "December 30, 2026",
+    updatedDate: "December 30, 2026",
+    publishedIso: "2026-12-30",
+    updatedIso: "2026-12-30",
+    author: "Mita Vaja",
+    authorRole: "Backend Developer, Main Dot",
+    readTime: "4 min read",
     featuredImage: "/images/blog/reduce-marketing-mail.svg",
-    featuredAlt: "Illustration showing organized inbox filters, alias routing, and reduced promotional noise",
+    featuredAlt: "Illustration of filtering promotional newsletters and keeping a clean personal inbox",
     summary:
-      "A step-by-step cleanup and prevention plan to cut promotional noise in your primary inbox using filters, aliases, and disposable signups.",
+      "Actionable steps to stop promotional inbox overload—combining checkout opt-out habits, email filters, and disposable addresses for coupon gates.",
     metaTitle: "How to Reduce Unwanted Marketing Emails | GetTempMail",
     metaDescription:
-      "Learn how to clean up existing newsletter overload and prevent future promotional clutter using filters, aliases, and temporary email addresses.",
+      "Cut down unwanted marketing emails with smart checkout habits, mail-client filters, and disposable addresses for single-use coupons and downloads.",
+    introduction:
+      "Marketing automation tools make it effortless for companies to send dozens of follow-up sequences after a single signup. Reclaiming your inbox requires both cleaning up existing subscriptions and stopping new ones at the door.",
+    sections: [
+      { type: "h2", text: "1. Watch for Pre-Checked Marketing Boxes" },
+      {
+        type: "p",
+        text: "During e-commerce checkouts and free trial signups, look carefully for pre-checked boxes labeled 'Send me product updates and partner offers.' Unchecking them before submitting prevents most legitimate marketing lists."
+      },
+      { type: "h2", text: "2. Route Single-Use Coupons to a Disposable Inbox" },
+      {
+        type: "p",
+        text: "When a site offers a 10% welcome code or free checklist only in exchange for your email, enter a GetTempMail address, copy the code from the live inbox, and let the mailbox expire after 24 hours."
+      },
+      { type: "h2", text: "3. Automate Filtering for Receipts vs Newsletters" },
+      {
+        type: "p",
+        text: "In your permanent email client, create a filter matching the word 'Unsubscribe' in message bodies and route those messages into a separate 'Promotions' or 'Reading' folder so they never interrupt important personal or work mail."
+      }
+    ],
+    conclusion:
+      "Combining careful opt-out habits, automated mail filters, and a disposable inbox for one-off offers keeps your primary inbox focused on messages that actually matter.",
+    references: [
+      { title: "FTC — CAN-SPAM Act: A Compliance Guide", url: "https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business" }
+    ],
     relatedSlugs: [
       "how-to-protect-your-personal-email-from-spam",
       "how-disposable-email-helps-protect-online-privacy",
       "common-email-privacy-mistakes-to-avoid"
     ],
-    introduction:
-      "Promotional clutter builds up gradually—a checkout box left ticked here, a webinar signup there—until important personal or work emails get buried under daily discounts. Cleaning it up takes a mix of trimming existing subscriptions and changing how you handle new signups.",
-    sections: [
-      { type: "h2", text: "Step 1: Audit Existing Legitimate Newsletters" },
-      {
-        type: "p",
-        text: "Search your inbox for the word 'unsubscribe' and sort by the senders you receive most frequently. For recognizable brands you no longer read, use the built-in unsubscribe button in your email client."
-      },
-      { type: "h2", text: "Step 2: Create Automatic Inbox Rules" },
-      {
-        type: "p",
-        text: "Route receipts, shipping updates, and opted-in newsletters into dedicated folders or labels so they never compete with urgent messages in your primary view."
-      },
-      { type: "h2", text: "Step 3: Stop Future Leaks at Signup" },
-      {
-        type: "p",
-        text: "Untick optional marketing checkboxes during checkout, use email aliases for stores you visit occasionally, and rely on a temporary email whenever a site asks for an address solely to unlock a one-time download."
-      },
-      { type: "h2", text: "Practical Example: A 15-Minute Weekly Reset" },
-      {
-        type: "p",
-        text: "Spending fifteen minutes unsubscribing from your top ten loudest promotional senders—while switching future low-priority signups to GetTempMail—can cut daily inbox noise dramatically within a single week."
-      }
-    ],
     internalLinks: [
-      { label: "Protect Your Email from Spam", to: "/blog/how-to-protect-your-personal-email-from-spam" },
-      { label: "Common Use Cases", to: "/use-cases" },
-      { label: "Open Temporary Email Generator", to: "/" }
-    ],
-    conclusion:
-      "Reducing marketing email is an ongoing habit rather than a one-time chore. Combining smart unsubscribe sweeps with selective disposable signups keeps your main inbox calm and searchable."
+      { label: "Read the Email Privacy Guide", to: "/privacy-guide" },
+      { label: "Open GetTempMail Home", to: "/" }
+    ]
   },
   {
+    id: 10,
     title: "Understanding Disposable Email and Data Privacy",
     slug: "understanding-disposable-email-and-data-privacy",
-    author: "GetTempMail Editorial",
-    publishedIso: "2026-12-21",
-    updatedIso: "2026-12-21",
-    date: "December 21, 2026",
-    updatedDate: "December 21, 2026",
-    category: "Data Privacy",
-    readTime: "6 min read",
+    category: "Privacy",
+    date: "December 30, 2026",
+    updatedDate: "December 30, 2026",
+    publishedIso: "2026-12-30",
+    updatedIso: "2026-12-30",
+    author: "Mita Vaja",
+    authorRole: "Backend Developer, Main Dot",
+    readTime: "5 min read",
     featuredImage: "/images/blog/data-privacy-lifecycle.svg",
-    featuredAlt: "Diagram explaining disposable email data collection, retention windows, third-party APIs, and cookie transparency",
+    featuredAlt: "Diagram of temporary email data lifecycle from creation to 24-hour deletion",
     summary:
-      "What happens to data behind disposable email services—covering server logs, database retention windows, third-party mail routing, and realistic expectations.",
+      "What actually happens to data in a temporary email system—covering TLS transport, upstream mail providers, MongoDB TTL cleanup, and honest privacy boundaries.",
     metaTitle: "Understanding Disposable Email and Data Privacy | GetTempMail",
     metaDescription:
-      "A transparent look at how disposable email services handle data retention, server logs, third-party domains, and user privacy.",
-    relatedSlugs: [
-      "is-temporary-email-safe-benefits-and-limitations",
-      "how-disposable-email-helps-protect-online-privacy",
-      "what-is-temporary-email-and-how-does-it-work"
-    ],
+      "Learn how data flows through a disposable email service, including HTTPS transport, upstream providers, HTML tracker stripping, and 24-hour database deletion.",
     introduction:
-      "Privacy-conscious users rightly ask how temporary email providers themselves handle messages, logs, and retention. Understanding the technical realities behind disposable mail services helps you make informed choices instead of relying on marketing slogans.",
+      "Many websites market temporary email as '100% anonymous.' As developers, we believe users deserve an accurate explanation of what data is processed, where it travels, and when it is deleted.",
     sections: [
-      { type: "h2", text: "How Disposable Mail Services Handle Data" },
-      { type: "h3", text: "Database Storage vs Retention Windows" },
+      { type: "h2", text: "1. Transport Encryption vs End-to-End Encryption" },
       {
         type: "p",
-        text: "To display incoming verification codes in your browser, a temporary email service must receive and temporarily store messages in memory or a database. Responsible services pair this with an automated purge schedule—on GetTempMail, stored addresses and messages are cleaned up after 24 hours by default."
+        text: "Traffic between your browser and GetTempMail is encrypted with HTTPS (TLS). However, standard email sent across the internet over SMTP is not end-to-end encrypted—external mail servers and upstream disposable providers process the message in transit."
       },
-      { type: "h3", text: "Upstream Third-Party Domains" },
+      { type: "h2", text: "2. Session Tokens and Inbox Isolation" },
       {
         type: "p",
-        text: "Many temporary email tools route selected domains through third-party receiving APIs. Always read a service's Privacy Policy to see whether external mail providers are involved and how that affects message handling."
+        text: "GetTempMail issues a random 48-character x-inbox-token when you generate an address. API requests to read or delete messages in our database require that token, preventing casual enumeration of other visitors' active sessions."
       },
-      { type: "h2", text: "Infrastructure Logs and Advertising Disclosures" },
+      { type: "h2", text: "3. Blocking Tracking Pixels & Active Content" },
       {
         type: "p",
-        text: "Web servers and reverse proxies commonly record brief technical request metadata for rate limiting and uptime defense, and ad-supported free tools disclose advertising cookies clearly so visitors can manage consent."
+        text: "To protect your browser privacy when reading HTML mail, our backend strips scripts, event handlers, and external image sources before returning htmlBody, and the frontend renders HTML inside a sandboxed iframe with no network image access."
       },
-      { type: "h2", text: "Practical Example: Evaluating Any Privacy Tool" },
+      { type: "h2", text: "4. 24-Hour Automated Database Deletion" },
       {
         type: "p",
-        text: "Before trusting any online utility, check whether its Privacy Policy explains actual retention periods, third-party dependencies, and limitations honestly—just as we aim to do on GetTempMail."
+        text: "Our backend runs a scheduled cleanup job every hour and enforces MongoDB TTL expiration so generated addresses and synced messages are removed after 24 hours. You can also delete individual messages or clear your inbox immediately."
       }
     ],
-    internalLinks: [
-      { label: "Read GetTempMail Privacy Policy", to: "/privacy-policy" },
-      { label: "Read Our Cookie Policy", to: "/cookie-policy" },
-      { label: "About GetTempMail", to: "/about" }
-    ],
     conclusion:
-      "True privacy starts with transparency. Knowing how addresses, databases, upstream domains, and cookies work lets you use disposable email intelligently as part of a broader privacy routine."
+      "Real privacy comes from accurate expectations and sound engineering: minimal data collection, active tracker blocking, session isolation, and automatic 24-hour deletion.",
+    references: [
+      { title: "RFC 8446 — The Transport Layer Security (TLS) Protocol Version 1.3", url: "https://datatracker.ietf.org/doc/html/rfc8446" },
+      { title: "MongoDB Documentation — Expire Data from Collections by Setting TTL", url: "https://www.mongodb.com/docs/manual/core/index-ttl/" }
+    ],
+    relatedSlugs: [
+      "what-is-temporary-email-and-how-does-it-work",
+      "is-temporary-email-safe-benefits-and-limitations",
+      "how-disposable-email-helps-protect-online-privacy"
+    ],
+    internalLinks: [
+      { label: "Read our Privacy Policy", to: "/privacy-policy" },
+      { label: "Read the How It Works Guide", to: "/how-it-works" }
+    ]
   }
 ];

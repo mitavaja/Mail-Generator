@@ -9,6 +9,18 @@ const messageSchema = new mongoose.Schema({
   from: String,
   subject: String,
   body: String,
+  htmlBody: {
+    type: String,
+    default: ""
+  },
+  rawSource: {
+    type: String,
+    default: ""
+  },
+  blockedTrackers: {
+    type: Number,
+    default: 0
+  },
   externalId: String,
   createdAt: {
     type: Date,
